@@ -129,6 +129,7 @@ body.embed .main .cp{flex:0 0 auto;padding:10px 14px;font-size:var(--fs)}
 .prow{margin:10px 0 2px;display:flex;flex-direction:column;gap:10px}.plbl{color:var(--sub);align-self:center;margin-right:4px}.rubyl{display:flex;align-items:center;gap:6px;font-size:var(--fs)}.phint{color:var(--sub);font-size:var(--fs);margin:0}
 .moodbox{background:var(--card);padding:12px 14px 12px;margin:4px 4px 22px}#moodTabs{margin-bottom:4px}.moodbox h2{margin-bottom:10px}#moodTabs .tab.on{background:var(--acc);color:#fff}
 body.embed .moodbox{padding:8px 10px 12px;margin:4px 4px 16px}body.embed .moodbox h2{margin-bottom:6px}body.embed #moodTabs{gap:6px;margin-bottom:4px}body.embed #moodTabs .tab{padding:5px 8px}
+body.embed:not(.setopen) #courseMode #lenRow,body.embed:not(.setopen) #courseMode #destRow:not([style*="none"]){display:flex!important}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1040,7 +1041,7 @@ function pickZone(key,pools){const Z=ZONES[key];if(!Z)return null;const cnt={};p
   const ks=Object.keys(cnt).filter(z=>cnt[z]>=2);if(!ks.length)return null;const tot=ks.reduce((a,z)=>a+cnt[z],0);let r=Math.random()*tot;for(const z of ks){r-=cnt[z];if(r<0)return z}return ks[0]}
 const hmx=x=>{const t=((Math.round(x*2)/2)%24+24)%24;return String(Math.floor(t)).padStart(2,'0')+':'+(t%1?'30':'00')};
 const durTxt=h=>{const H=Math.floor(h),M=Math.round((h-H)*60/10)*10;return'약 '+(H?H+'시간':'')+(M?(H?' ':'')+M+'분':'')};
-const tripOK=(c,len)=>len>1||!TRAVEL[c.n]||TRAVEL[c.n].h<=3;   // 당일치기는 3시간 안쪽만
+const tripOK=(c,len)=>len>1||c.a||!TRAVEL[c.n]||TRAVEL[c.n].h<=3;   // 해외는 당일이 원래 없음   // 당일치기는 3시간 안쪽만
 // 도착 후 남은 시간에 들어갈 일정만 고르기
 const DAYSLOTS=[['act',10.5],['meal1',12],['act',14],['rest',16],['meal2',18.5],['night',21]];
 function afterArrival(T,until){return DAYSLOTS.filter(([t,h])=>h>=T-.6&&Math.max(h,T+.5)<=until).map(([t,h])=>[t,Math.max(h,T+.5)])}
