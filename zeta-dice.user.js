@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         랜덤 데이트 발생기 (제타)
 // @namespace    https://randomevent.vercel.app/
-// @version      1.1.0
+// @version      1.1.1
 // @description  제타 채팅방에 작은 주사위 버튼을 띄워 랜덤 데이트 발생기를 열고, ▶ START로 입력칸에 바로 넣어요
 // @match        https://zeta-ai.io/*
 // @match        https://www.zeta-ai.io/*
@@ -36,7 +36,7 @@
   .bar b{font-weight:600}
   .bar button{margin-left:auto;background:none;border:0;color:#fdf6e8;font:600 18px/1 system-ui;cursor:pointer;padding:2px 6px}
   iframe{flex:1;width:100%;border:0;background:#fbf1dc}
-  .grip{position:absolute;left:0;bottom:0;width:22px;height:22px;cursor:nesw-resize;touch-action:none;z-index:2;background:repeating-linear-gradient(45deg,#2b1d3a 0 2px,transparent 2px 5px);clip-path:polygon(0 0,0 100%,100% 100%);opacity:.7}.grip:hover{opacity:1}.grip.gr{left:auto;right:0;cursor:nwse-resize;background:repeating-linear-gradient(-45deg,#2b1d3a 0 2px,transparent 2px 5px);clip-path:polygon(100% 0,100% 100%,0 100%)}.sz{margin-left:auto;display:flex;gap:4px}.sz button{background:#ffd23f;color:#2b1d3a;border:0;width:22px;height:20px;font:700 13px/1 system-ui,sans-serif;cursor:pointer;padding:0}.sz button:hover{background:#fff}
+  .grip{position:absolute;left:0;bottom:0;width:22px;height:22px;cursor:nesw-resize;touch-action:none;z-index:2;background:repeating-linear-gradient(45deg,#2b1d3a 0 2px,transparent 2px 5px);clip-path:polygon(0 0,0 100%,100% 100%);opacity:.7}.grip:hover{opacity:1}.grip.gr{left:auto;right:0;cursor:nwse-resize;background:repeating-linear-gradient(-45deg,#2b1d3a 0 2px,transparent 2px 5px);clip-path:polygon(100% 0,100% 100%,0 100%)}.sz{margin-left:auto;display:flex;align-items:center;gap:0}.bar .sz button{margin:0;background:none;color:#fdf6e8;font:600 17px/1 system-ui,sans-serif;padding:2px 5px;opacity:.75}.bar .sz button:hover,.bar .x:hover{color:#ffd23f;opacity:1}.bar .x{margin-left:2px}
   .pane.drag iframe{pointer-events:none}
   .fail{padding:24px 18px;font:14px/1.6 system-ui,sans-serif;color:#2b1d3a}
   .fail a{display:inline-block;margin-top:10px;background:#ff5c8d;color:#fff;padding:8px 14px;text-decoration:none}
