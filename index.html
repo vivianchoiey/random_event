@@ -996,10 +996,62 @@ function driveOK(){return['m','n','s','f'].includes(era)||(era==='p'&&ph==='st')
 function cKey(){if(era==='p'){const d=hasDest()?(document.querySelector('input[name=dest]:checked')||{}).value:'local';return(ph==='ea'?'p':'p')+(d==='near'?'b':'')+(ph==='ea'?'e':'')}return era==='s'?'m':era}
 function okC(x){const o=opt();return eraOK(x)&&(era!=='p'||pOK(x))&&!((o.low||o.drive)&&x.tags.has('w'))} // 코스 장소는 시대만 따짐
 const CMAP={meal1:'meal',meal2:'din',act:'act',rest:'rest',night:'night',stay:'stay'};
-function pickC(type,used,city){
+/* ---------- 이동 시간 · 동네 묶기 (코스 현실성) ----------
+   국내: 서울에서 출발해 도착까지 대략 걸리는 시간(h) · 해외: 인천 출발 시각(dep, 한국 시각) · 직항 비행시간(h) · 시차(tz, 현지-한국) · 마지막 날 숙소에서 나서는 시각(last, 현지) */
+const TRAVEL={
+ '제주':{h:1.2,how:'비행기'},'부산':{h:2.7,how:'KTX'},'강릉':{h:2,how:'KTX'},'경주':{h:2.3,how:'KTX'},'여수':{h:3,how:'KTX'},'대전':{h:1,how:'KTX'},
+ '동해 묵호':{h:2.7,how:'KTX'},'속초':{h:2.5,how:'차'},'양양':{h:2,how:'차'},'평창·정선':{h:2.5,how:'차'},'단양·제천':{h:2.3,how:'차'},'태안·보령':{h:2.5,how:'차'},
+ '군산·전주':{h:2,how:'KTX'},'목포':{h:2.5,how:'KTX'},'순천·담양':{h:2.7,how:'KTX'},'통영·거제':{h:4,how:'차'},'남해':{h:4.5,how:'차'},'안동':{h:2,how:'KTX-이음'},
+ '포항·울산':{h:2.5,how:'KTX'},'대구':{h:1.8,how:'KTX'},'울릉도':{h:7,how:'KTX와 배'},
+ '춘천·가평':{h:1.2,how:'차'},'용인':{h:1,how:'차'},'남양주·하남':{h:.8,how:'차'},'포천':{h:1.3,how:'차'},'수원':{h:.8,how:'차'},'인천':{h:1,how:'차'},'파주·양평':{h:1.2,how:'차'},
+ '파리':{dep:12.5,h:14,tz:-8,last:14},'런던':{dep:12.5,h:14.5,tz:-9,last:14},'로마':{dep:12.5,h:13.5,tz:-8,last:14},'바르셀로나':{dep:11,h:14,tz:-8,last:13},
+ '프라하':{dep:12,h:13.5,tz:-8,last:13},'스위스':{dep:12.5,h:13.5,tz:-8,last:12},'뉴욕':{dep:10,h:14,tz:-14,last:9},'하와이':{dep:20.5,h:8.5,tz:-19,last:9},
+ '도쿄':{dep:9,h:2.5,tz:0,last:14},'오사카·교토':{dep:9,h:2,tz:0,last:14},'방콕':{dep:9,h:6,tz:-2,last:13},'발리':{dep:9,h:7,tz:-1,last:12},
+ '싱가포르':{dep:9,h:6.5,tz:-1,last:13},'홍콩':{dep:9,h:4,tz:-1,last:14},'다낭':{dep:9,h:4.5,tz:-2,last:13},'시드니':{dep:19,h:10.5,tz:2,last:12}};
+// 하루 코스는 같은 동네(또는 어디서나 되는 곳)끼리만 이어지게
+const ZONES={
+ '서울':[['도심',/서촌|북촌|삼청|종로|경복궁|을지로|광화문|국립현대미술관|남산|명동|익선|인왕산|북악|신라|포시즌스|롯데호텔 서울|웨스틴 조선|더 플라자|동대문|나인트리|반얀트리|레스케이프|앰배서더 서울 풀만/],
+   ['한남·이태원',/한남|이태원|리움|몬드리안|그랜드 하얏트|용산|드래곤시티/],['성수',/성수|서울숲|워커힐/],['홍대·연남',/연남|연희|망원|홍대|신촌/],
+   ['여의도',/더현대|여의도|타임스퀘어|콘래드|페어몬트|요트/],['강남',/청담|압구정|코엑스|반포|예술의전당|조선 팰리스|안다즈|파크 하얏트|인터컨티넨탈|파르나스|JW 메리어트 호텔 서울|L7 강남|쉐라톤 서울 강남|임피리얼|명품관/],
+   ['잠실',/롯데월드|시그니엘 서울|서울스카이|소피텔/]],
+ '부산':[['해운대·광안',/해운대|광안|해리단길|민락|동백|마린시티|더베이|엑스더스카이|블루라인|청사포|송정|센텀|F1963|이기대|오륙도|황령산|시그니엘 부산|파라다이스|웨스틴 조선 부산|드론쇼/],
+   ['서면·전포',/서면|전포|부산시민공원/],['남포·영도',/남포|BIFF|국제시장|깡통|광복|용두산|부산타워|감천|흰여울|영도|태종대|자갈치|초량|씨앗호떡|다대포/],['기장',/기장|해동용궁사|오시리아|아난티/]],
+ '제주':[['동쪽',/성산|우도|아쿠아리움/],['서쪽',/협재/],['제주시',/동문시장|고기국수|해장국/]],
+ '도쿄':[['시부야·하라주쿠',/시부야|오모테산도|하라주쿠|골든가이/],['긴자·롯폰기',/긴자|롯폰기|도쿄타워|미디어아트/],['아사쿠사',/아사쿠사/],['마이하마',/디즈니/]],
+ '오사카·교토':[['교토',/교토|기요미즈|후시미|아라시야마|기온|가이세키|말차|녹차|료칸/],['오사카',/유니버설|오사카|도톤보리|공중정원|타코야키|오코노미야키|야키니쿠/],['나라',/나라/]],
+ '파리':[['베르사유',/베르사유/]],'런던':[['왓퍼드',/해리포터/]],'시드니':[['블루마운틴',/블루마운틴/]],
+ '하와이':[['노스쇼어',/노스쇼어|쿠알로아/],['와이키키',/와이키키|다이아몬드헤드|알라모아나|하나우마/]],
+ '발리':[['우붓',/우붓|원숭이|논길|정글|요가/],['남부 해변',/스미냑|따나롯|짐바란|비치 클럽/]],
+ '다낭':[['호이안',/호이안/],['다낭 시내',/미케|용다리|바구니배/]],
+ '스위스':[['인터라켄',/융프라우|그린델발트|라우터브루넨|툰 호수|패러글라이딩/],['체르마트',/마테호른/]],
+ '춘천·가평':[['춘천',/닭갈비|김유정|소양강|의암호/],['가평',/남이섬|쁘띠프랑스|자라섬|송어/]],
+ '평창·정선':[['평창',/대관령|월정사|발왕산|스키/],['정선',/정선/]],
+ '단양·제천':[['단양',/도담삼봉|만천하|단양|구경시장|패러글라이딩|쏘가리/],['제천',/청풍호|의림지|약채/]],
+ '태안·보령':[['태안',/꽃지|안면도|신두리|게국지/],['보령',/대천|보령|해저터널/]],
+ '군산·전주':[['군산',/군산|이성당|경암동|초원사진관|은파|박대|짬뽕/],['전주',/전주|한옥|전동성당|콩나물국밥|막걸리/]],
+ '순천·담양':[['순천',/순천|낙안|꼬막/],['담양',/죽녹원|메타세쿼이아|관방제림|대통밥|담양|대나무/]],
+ '통영·거제':[['통영',/통영|동피랑|중앙시장|디피랑|강구안|충무김밥|꿀빵|다찌/],['거제',/바람의 언덕|외도|몽돌/]],
+ '포항·울산':[['포항',/호미곶|스페이스워크|영일대|포항|과메기|물회/],['울산',/대왕암|간절곶|태화강|불고기/]],
+ '파주·양평':[['파주',/헤이리|출판도시|마장호수|임진각|장단콩|아울렛/],['양평',/양평|두물머리|세미원/]],
+ '인천':[['영종',/을왕리|인천대교/],['강화',/강화도/],['인천 시내',/차이나타운|개항장|월미도|신포|송도|짬뽕/]]};
+function zoneOf(x,key){const Z=ZONES[key];if(!Z||x.tags.has('drive'))return null;for(const [n,re] of Z)if(re.test(x.t))return n;return null}
+function zoneKey(){if(tripCity)return tripCity.n;return['m','n','s'].includes(era)?'서울':null}
+function pickZone(key,pools){const Z=ZONES[key];if(!Z)return null;const cnt={};pools.flat().filter(okC).forEach(x=>{const z=zoneOf(x,key);if(z)cnt[z]=(cnt[z]||0)+1});
+  const ks=Object.keys(cnt).filter(z=>cnt[z]>=2);if(!ks.length)return null;const tot=ks.reduce((a,z)=>a+cnt[z],0);let r=Math.random()*tot;for(const z of ks){r-=cnt[z];if(r<0)return z}return ks[0]}
+const hmx=x=>{const t=((Math.round(x*2)/2)%24+24)%24;return String(Math.floor(t)).padStart(2,'0')+':'+(t%1?'30':'00')};
+const durTxt=h=>{const H=Math.floor(h),M=Math.round((h-H)*60/10)*10;return'약 '+(H?H+'시간':'')+(M?(H?' ':'')+M+'분':'')};
+const tripOK=(c,len)=>len>1||!TRAVEL[c.n]||TRAVEL[c.n].h<=3;   // 당일치기는 3시간 안쪽만
+// 도착 후 남은 시간에 들어갈 일정만 고르기
+const DAYSLOTS=[['act',10.5],['meal1',12],['act',14],['rest',16],['meal2',18.5],['night',21]];
+function afterArrival(T,until){return DAYSLOTS.filter(([t,h])=>h>=T-.6&&Math.max(h,T+.5)<=until).map(([t,h])=>[t,Math.max(h,T+.5)])}
+
+function pickC(type,used,city,zone,lab){
   let pools;
   if(city){const k=CMAP[type];pools=[city[k],FI[k]]}else pools=[CO[cKey()][type]];
   const o=opt();
+  const hr=lab&&/^\d\d:/.test(lab)?+lab.slice(0,2):null;
+  if(type==='meal1'&&hr!==null&&hr>=11){const np=pools.map(pl=>pl.filter(x=>!/조식|아침/.test(x.t)));if(np.some(pl=>pl.some(x=>okC(x)&&!used.has(x.t))))pools=np}
+  if(zone){const key=zoneKey();const zp=pools.map(pl=>pl.filter(x=>{const z=zoneOf(x,key);return!z||z===zone}));if(zp.some(pl=>pl.some(x=>okC(x)&&!used.has(x.t))))pools=zp}
   if(o.drive&&['act','night','rest'].includes(type)&&Math.random()<(type==='rest'?.5:.8)){for(const pl of pools){const dl=pl.filter(x=>x.tags.has('drive')&&okC(x)&&!used.has(x.t));if(dl.length)return rnd(dl).t}}
   for(const pl of pools){const l=pl.filter(x=>okC(x)&&!used.has(x.t));if(l.length)return rnd(l).t}
   const any=pools.flat().filter(okC);return rnd(any.length?any:pools.flat()).t;
@@ -1026,9 +1078,36 @@ function plan(){
     return p;
   }
   // 여행 (국내·해외)
-  const list=cityList(o.dest);tripCity=list.find(c=>c.n===o.city)||rnd(list);const c=tripCity;
+  const list=cityList(o.dest).filter(c=>tripOK(c,D));tripCity=list.find(c=>c.n===o.city)||rnd(list);const c=tripCity;
   const air=era==='n'?'김포공항':'인천공항';
   const dep=era==='p'?(c.dep||`궤도정거장에서 ${c.n}행 여객선 탑승`):o.dest==='abroad'?`${air} 출국 → ${c.n}`:(c.dep||(c.n==='제주'?'김포공항에서 제주행 비행기':`${c.n}${josa(c.n,'으로')} 출발`));
+  const T=era==='p'?null:TRAVEL[c.n],abroad=o.dest==='abroad';
+  const endTxt=era==='p'?(abroad?'궤도정거장 경유 · 페르녹스 귀환':'606기지 귀대'):abroad?'공항으로 이동 · 귀국':(o.dest==='near'?'서울로 돌아가기':'집으로 출발');
+  if(T){
+    if(D===1){const st=8,arr=st+T.h,back=Math.min(21,22.5-T.h);
+      p.push({day:0,type:'dep',lab:hmx(st),fixed:`${dep} (${T.how}, ${durTxt(T.h)})`});
+      p.push({day:0,type:'arr',lab:hmx(arr),fixed:`${c.n} 도착`});
+      afterArrival(arr+.2,back-1).forEach(([t,h])=>p.push({day:0,type:t,lab:hmx(h)}));
+      p.push({day:0,type:'end',lab:hmx(back),fixed:endTxt});return p}
+    let arr,depLab;
+    if(abroad){arr=T.dep+T.h+T.tz;depLab=hmx(T.dep);if(arr>=24){arr-=24;depLab='전날 '+depLab}else if(arr<T.dep-3)depLab='전날 '+depLab}
+    else{arr=9+T.h;depLab='09:00'}
+    const ready=arr+(abroad?1.5:.4);
+    p.push({day:0,type:'dep',lab:depLab,fixed:abroad?`${dep} (직항 ${durTxt(T.h)})`:`${dep} (${T.how}, ${durTxt(T.h)})`});
+    p.push({day:0,type:'arr',lab:hmx(arr),fixed:`${c.n} 도착`+(abroad&&T.tz?' (현지 시각)':'')});
+    p.push({day:0,type:'stay',lab:hmx(ready),pre:ready<15?'숙소에 짐 맡기기: ':'숙소 체크인: '});
+    const d0=afterArrival(ready,21.5);
+    if(d0.length)d0.forEach(([t,h])=>p.push({day:0,type:t,lab:hmx(h)}));
+    else if(ready<23)p.push({day:0,type:'arr',lab:hmx(ready+.5),fixed:'긴 이동에 지쳐서 숙소 근처에서 가볍게 먹고 쉬기'});
+    for(let d=1;d<D;d++){
+      if(d<D-1){[['meal1',10,0],['act',12,0],[Math.random()<.5?'rest':'act',15,0],['meal2',18,1],['night',21,0]].forEach(([t,h,m])=>p.push({day:d,type:t,lab:hm(h,m)}));continue}
+      const leave=abroad?T.last:(T.h>=3.5?13:15);
+      const last=[['meal1',Math.min(10,leave-1.5)],['act',12]].filter(([t,h])=>h<=leave-1);
+      last.forEach(([t,h])=>p.push({day:d,type:t,lab:hmx(h)}));
+      p.push({day:d,type:'end',lab:hmx(leave),fixed:abroad?`${endTxt} (귀국 비행 ${durTxt(T.h)})`:`${endTxt} (${T.how}, ${durTxt(T.h)})`});
+    }
+    return p;
+  }
   if(D===1){
     p.push({day:0,type:'dep',lab:'08:00',fixed:dep});
     [['meal1',12,0],['act',14,0],['rest',16,0],['meal2',18,1]].forEach(([t,h,m])=>p.push({day:0,type:t,lab:hm(h,m)}));
@@ -1051,7 +1130,10 @@ function plan(){
 function twistOK(it){return baseOK(it)&&moodOK(it)&&!it.need.some(n=>['cold','hot','rain','in','out','eat','biz','crowd','abroad'].includes(n))}
 function rollCourse(){
   const used=new Set();
-  slots=plan().map(s=>{const text=s.fixed||pickC(s.type,used,tripCity);used.add(text);return{...s,text,status:'',tw:null}});
+  const pl=plan(),key=zoneKey(),zz={};
+  const zpools=key?(tripCity?['meal','act','rest','din','night','stay'].map(k=>tripCity[k]):['meal1','act','rest','meal2','night','stay'].map(k=>CO[cKey()][k]||[])):[];
+  pl.forEach(s=>{if(key&&!(s.day in zz))zz[s.day]=pickZone(key,zpools)});
+  slots=pl.map(s=>{const text=s.fixed||pickC(s.type,used,tripCity,zz[s.day],s.lab);used.add(text);return{...s,text,status:'',tw:null,zone:zz[s.day]}});
   const tv=opt().twn,n=tv==='r'?1+Math.floor(Math.random()*3):+tv;
   const cand=slots.filter(s=>!s.fixed&&s.type!=='stay').sort(()=>Math.random()-.5),tl=D.twist.filter(twistOK).sort(()=>Math.random()-.5);
   cand.slice(0,Math.min(n,tl.length)).forEach((sl,i)=>sl.tw={it:tl[i],ab:Math.random()<.5});
@@ -1070,7 +1152,7 @@ function renderCo(){
     r.querySelector('.tm').textContent=s.lab;r.querySelector('.tx').textContent=slotText(s);
     if(s.tw)r.querySelector('.tw').textContent='돌발: '+fill(s.tw.it.t,s.tw.ab);
     r.onclick=e=>{if(e.target.closest('.ib'))return;s.status=s.status===''?'완료':s.status==='완료'?'진행중':'';renderCo()};
-    const b=r.querySelector('.ib');if(b)b.onclick=()=>{s.text=pickC(s.type,new Set(slots.map(x=>x.text)),tripCity);renderCo()};
+    const b=r.querySelector('.ib');if(b)b.onclick=()=>{s.text=pickC(s.type,new Set(slots.map(x=>x.text)),tripCity,s.zone,s.lab);renderCo()};
     box.appendChild(r);
   });
   $('#outCo').textContent=coText();
@@ -1087,7 +1169,7 @@ function coText(){
 }
 function fillCity(){
   const o=opt();const sel=$('#city');const prev=sel.value;
-  sel.innerHTML='<option value="">'+(era==='p'?'행선지 랜덤':'도시 랜덤')+'</option>'+(isLocal(o.dest)?'':cityList(o.dest).map(c=>`<option>${c.n}</option>`).join(''));
+  sel.innerHTML='<option value="">'+(era==='p'?'행선지 랜덤':'도시 랜덤')+'</option>'+(isLocal(o.dest)?'':cityList(o.dest).filter(c=>tripOK(c,o.len)).map(c=>`<option>${c.n}</option>`).join(''));
   sel.value=[...sel.options].some(x=>x.value===prev)?prev:'';
   sel.style.display=isLocal(o.dest)?'none':'';
   const one=document.querySelector('input[name=len][value="1"]');
@@ -1099,7 +1181,8 @@ function syncDest(){const L=era==='p'?(ph==='ea'?DEST_LAB.pe:DEST_LAB.p):DEST_LA
   document.querySelectorAll('input[name=dest]').forEach((x,i)=>{const lab=x.parentElement;lab.lastChild.textContent=' '+L[i];lab.style.display=L[i]?'':'none'});
   const ck=document.querySelector('input[name=dest]:checked');if(ck&&ck.parentElement.style.display==='none')document.querySelector('input[name=dest][value=local]').checked=true}
 function syncCourseUI(){syncDest();$('#destRow').style.display=hasDest()?'':'none';$('#driveLab').style.display=driveOK()?'':'none';fillCity()}
-document.querySelectorAll('input[name=len],input[name=twn],#lowWalk,#drive,#city').forEach(x=>x.onchange=rollCourse);
+document.querySelectorAll('input[name=twn],#lowWalk,#drive,#city').forEach(x=>x.onchange=rollCourse);
+document.querySelectorAll('input[name=len]').forEach(x=>x.onchange=()=>{fillCity();rollCourse()});
 document.querySelectorAll('input[name=dest]').forEach(x=>x.onchange=()=>{fillCity();rollCourse()});
 $('#rollCourse').onclick=rollCourse;
 
