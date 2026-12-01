@@ -127,6 +127,8 @@ body.embed .main .ins{order:-1;flex:1 0 100%;flex-direction:column;gap:2px;paddi
 body.embed .main .cp{flex:0 0 auto;padding:10px 14px;font-size:var(--fs)}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.zt{font:inherit;font-size:var(--fs);text-decoration:none;color:inherit;display:inline-flex;align-items:center}.zhelp{opacity:.8}body.embed .zt{display:none!important}
 .prow{margin:10px 0 2px;display:flex;flex-direction:column;gap:10px}.plbl{color:var(--sub);align-self:center;margin-right:4px}.rubyl{display:flex;align-items:center;gap:6px;font-size:var(--fs)}.phint{color:var(--sub);font-size:var(--fs);margin:0}
+.moodbox{background:var(--card);padding:12px 14px 2px;margin:4px 4px 22px}.moodbox h2{margin-bottom:10px}#moodTabs .tab.on{background:var(--acc);color:#fff}
+body.embed .moodbox{padding:8px 10px 0;margin:4px 4px 14px}body.embed .moodbox h2{margin-bottom:6px}body.embed #moodTabs{gap:6px;margin-bottom:8px}body.embed #moodTabs .tab{padding:5px 8px}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -144,6 +146,7 @@ body.embed .main .cp{flex:0 0 auto;padding:10px 14px;font-size:var(--fs)}
     <a class="tab zt zhelp" href="install.html" target="_blank" rel="noopener">설치 방법?</a>
   </div>
   <button class="tab setbtn" id="setBtn" type="button">⚙ 설정<span id="setSum"></span></button>
+  <div class="moodbox px" id="moodBox"><h2>지금 뭐가 땡겨?</h2><div class="tabs seg" id="moodTabs"></div></div>
   <div class="tabs" id="modeTabs">
     <button class="tab on" data-mode="event">사건 뽑기</button>
     <button class="tab" data-mode="course">코스 뽑기</button>
@@ -790,6 +793,57 @@ function clsOK(it){const t=it.tags;if(era==='p')return!P_KEYS.some(k=>t.has(k));
 const CLS_KEYS=['top','r','o','c','low'];
 const CLS_LABEL={m:['재벌 총수 일가','부유층','보통','서민','노장'],s:['재벌 총수 일가','부유층','보통','서민','노장'],n:['재벌가','부잣집','보통','서민','달동네·판자촌'],g:['대부호 가문','유지·부잣집','보통','서민','막노동·행랑살이'],j:['왕실','양반 대감댁','중인','평민','노비·천민'],f:['황족','공작·대귀족','하급·몰락 귀족','평민','하녀·고아·빈민'],w:['황실·무림맹주가','명문 세가','문파 제자','평민','낭인·거지']};
 function baseOK(it){return eraOK(it)&&clsOK(it)}
+/* ---------- 지금 뭐가 땡겨? (분위기) ----------
+   sw 설레고 싶어 · sk 진도 나가고 싶어 · fi 싸우고 싶어 · je 질투 유발 · mu 화해하고 싶어 · da 그냥 일상 · bg 큰 사건 */
+const MOODS=[['any','아무거나'],['sw','설레고 싶어'],['sk','진도 나가고 싶어'],['fi','싸우고 싶어'],['je','질투 유발'],['mu','화해하고 싶어'],['da','그냥 일상'],['bg','큰 사건 터뜨리기']];
+// 같이 나와도 어색하지 않은 분위기
+const MOOD_OK={sw:['sw','sk','da'],sk:['sk','sw'],fi:['fi','je'],je:['je','fi'],mu:['mu','sw'],da:['da','sw'],bg:['bg','fi']};
+const MOOD_KW={
+ sw:/설렘|설레|의식해|눈이 마주|눈을 못 떼|웃음이 터|선물|꽃다발|꽃을|몰래 사|데려다|챙겨|외투를|겉옷을|목도리|우산을 같이|우산 하나|칭찬|예쁘|반응을 기다|첫 데이트|첫 춤|사진을 찍|커플|기념일|서프라이즈|손편지|고백|두근|수줍|빤히|미소|장난|놀리/,
+ sk:/키스|입맞|입술|포옹|끌어안|안아|안긴|품에|품 안|손깍지|손을 잡|손이 겹|무릎에|업어|업힌|볼에|이마에|숨이 닿|숨결|바짝 붙|가까이 붙|좁게 붙|단둘이|한 이불|한 침대|같이 잠들|어깨에 기대|어깨에 기댄|기댄다|기대 잠|머리를 쓰다듬|허리를 감|입술/,
+ fi:/싸움|말싸움|다툼|다툰|화를 내|화가 나|언성|서운|거짓말|들킨|들킨다|상처를 건드|오해|자존심|틀어|삐져|삐진|냉랭|실망|약속을 어|잊어버|깜빡|늦게 알게|무시|짜증|한숨|토라|따진|추궁|비꼬/,
+ je:/질투|다른 이성|전 애인|전 연인|전여친|전남친|옛 연인|고백을 받|번호를 물|소개팅|맞선|첫사랑|친한 이성|관심을 보이|추파|시선을 오래|눈독|선 자리|혼담|정혼|약혼자/,
+ mu:/화해|미안|사과|먼저 손을 내|쪽지|편지를|기다리고 있|달래|위로|곁을 지켜|풀어지|화가 풀|용서|다시 웃|먼저 연락|안부를/,
+ da:/장보|장을 보|요리|청소|빨래|세탁|산책|낮잠|늦잠|밥을|아침을|커피|차를 마|영화를|게임|동네|강아지|고양이|심부름|설거지|이웃|감기|정리|야식|라면|간식|식판|배식|청소|집안일|마트|시장/,
+ bg:/사고가|사고를|쓰러|응급|병원에 실려|실종|납치|정전|화재|불이 나|지진|사이렌|경보|습격|부상|피가|피를|비밀이 드러|정체가|가족이 반대|이별|파혼|임신|체포|도망|협박|연락이 끊|연락두절|교전|출동|봉쇄|폭발|붕괴|추격|위독/
+};
+const MX={
+event:{
+ sw:["{M:이} {F}의 머리카락에 붙은 걸 떼어주다 눈이 마주친다","{F:이} {M}에게 몰래 준비한 작은 선물을 내민다","{M:이} {F}의 걸음 속도에 맞춰 일부러 천천히 걷는다","{F}의 웃는 얼굴을 {M:이} 한참 동안 넋 놓고 본다","{M:이} {F}에게 오늘 유난히 예쁘다고 말해버린다","{F:이} {M}의 옷깃을 정리해주다 거리가 확 가까워진다","둘이 동시에 같은 말을 해서 같이 웃음이 터진다","{M:이} {F:이} 지나가듯 말했던 걸 기억하고 챙겨온다","{F:이} {M}에게 장난을 걸었다가 오히려 당한다","{M:이} {F}의 이름을 평소와 다른 다정한 말투로 부른다"],
+ sk:["{M:이} 말없이 {F}의 손을 잡아 깍지를 낀다","{F:이} {M}의 어깨에 기대 잠깐 눈을 감는다","{M:이} {F:을} 뒤에서 조용히 끌어안는다","{F}의 이마에 {M:이} 짧게 입을 맞춘다","좁은 곳에서 둘의 숨이 닿을 만큼 가까워진다","{M:이} {F}의 허리를 감아 자기 쪽으로 끌어당긴다","헤어지기 직전에 {M:이} {F:을} 붙잡고 입을 맞춘다","{F:이} 먼저 {M}의 볼에 입을 맞추고 도망친다","단둘이 남게 되자 분위기가 묘하게 가라앉는다","{M:이} {F}의 머리를 쓰다듬다가 손을 떼지 못한다"],
+ fi:["{M:이} 약속 시간에 크게 늦고 변명부터 한다","{F:이} {M}의 무심한 한마디에 크게 서운해한다","별것 아닌 일로 시작한 말다툼이 점점 커진다","{M:이} {F}에게 숨기던 일이 들킨다","{F:이} 혼자 결정한 일 때문에 {M:이} 화를 낸다","둘 다 자존심 때문에 먼저 말을 걸지 않는다","{M:이} {F}의 걱정을 귀찮다는 듯 넘겨버린다","{F:이} 참았던 불만을 한꺼번에 쏟아낸다","{M:이} 기념일을 깜빡 잊은 게 드러난다","서로 다른 쪽 편을 들다가 냉랭해진다"],
+ je:["{M}에게 다른 이성이 다가와 친한 척을 한다","{F:이} 다른 사람에게 고백받았다는 얘기가 {M}의 귀에 들어간다","{M}의 옛 연인이 우연히 같은 자리에 나타난다","{F}에게 낯선 사람이 연락처를 물어본다","{M:이} 다른 이성과 웃으며 얘기하는 걸 {F:이} 본다","{F}의 오랜 이성 친구가 둘 사이에 끼어든다","주변 사람들이 {M}에게 다른 사람이랑 잘 어울린다며 부추긴다","{F:이} 일부러 다른 사람에게 다정하게 굴며 {M}의 반응을 본다","{M}에게 누군가 보낸 선물이 {F}의 눈에 띈다","{F}의 첫사랑 얘기가 나오자 {M}의 표정이 굳는다"],
+ mu:["싸운 다음 날 {M:이} {F:이} 좋아하는 걸 사 들고 찾아온다","{F:이} 먼저 다가가 미안하다고 말한다","{M:이} 할 말을 쪽지에 적어 {F}에게 건넨다","{F:이} 돌아서려는 {M}의 소매를 붙잡는다","어색하게 마주 앉아 서로 먼저 웃음이 터진다","{M:이} 자기가 잘못했던 걸 하나하나 짚으며 사과한다","{F:이} 화난 척하다가 결국 {M}의 손을 잡아준다","{M:이} {F:을} 기다리느라 문 앞에 한참 서 있었다","둘이 속마음을 처음으로 솔직하게 털어놓는다","{F:이} {M}의 상처를 말없이 치료해준다"],
+ da:["둘이 같이 장을 보며 저녁 메뉴로 티격태격한다","{M:이} 서툰 솜씨로 {F}에게 밥을 차려준다","비 오는 날 둘이 아무것도 안 하고 뒹군다","{F:이} {M}의 빨래를 개다가 웃음이 나온다","동네 산책 중에 처음 보는 가게를 발견한다","{M:이} 낮잠 든 {F}에게 이불을 덮어준다","둘이 같이 대청소를 하다가 옛날 물건을 찾는다","야식을 뭘 먹을지 한참 고민한다","{F:이} {M}의 머리를 잘라주겠다고 나선다","늦잠 자고 일어나 느지막이 아침을 먹는다"],
+ bg:["{M:이} 갑자기 쓰러져 의식을 잃는다","{F}에게 숨겨왔던 비밀이 모두에게 드러난다","{M}의 가족이 둘의 관계를 강하게 반대하고 나선다","{F:이} 사고를 당했다는 소식이 {M}에게 전해진다","둘을 노리는 누군가가 나타난다","{M:이} 말도 없이 사라져 연락이 끊긴다","{F}의 정체에 관한 진실이 밝혀진다","둘 중 한 명이 멀리 떠나야 하는 일이 생긴다","{M:이} {F:을} 지키려다 크게 다친다","둘의 관계가 공개되며 큰 소동이 난다"]},
+twist:{
+ sw:["{A:이} 무심코 {B:이} 좋아하는 걸 정확히 맞힌다","주변 사람이 둘을 연인으로 착각한다","{A}의 얼굴이 빨개진 걸 {B:이} 눈치챈다"],
+ sk:["갑자기 주변이 조용해져 둘만 남은 것 같다","{A:이} 균형을 잃고 {B}의 품으로 넘어진다","둘이 한 자리밖에 없는 곳에 끼어 앉게 된다"],
+ fi:["{A:이} 피곤해서 말투가 날카로워져 있다","{A:이} 아까 한 말이 {B}에게 다르게 전해진다","{A:이} 사과할 타이밍을 계속 놓친다"],
+ je:["{A}에게 다른 이성의 연락이 계속 온다","{A}의 이성 친구가 둘 사이를 은근히 떠본다","누군가 {A}에게 대놓고 호감을 표현한다"],
+ mu:["{A:이} {B:이} 먼저 말 걸어주기를 기다리고 있다","공통 지인이 둘을 다시 마주 앉게 만든다","{A:이} 사실 처음부터 화가 나 있지 않았다"],
+ da:["배가 고파서 둘 다 예민해진다","{A:이} 깜빡하고 지갑을 두고 나왔다","오늘따라 둘 다 아무것도 하기 싫다"],
+ bg:["{A}에게 급한 연락이 온다","누군가 둘을 몰래 지켜보고 있다","돌이킬 수 없는 일이 이미 벌어져 있다"]},
+point:{
+ sw:["두근거림 — {A:이} 눈이 마주칠 때마다 시선을 피한다","수줍음 — {A:이} 칭찬을 듣고 어쩔 줄 몰라 한다"],
+ sk:["끌림 — {A:이} {B}에게서 눈을 떼지 못하고 거리를 좁힌다","긴장 — 둘 다 숨소리까지 의식할 만큼 가까워진다"],
+ fi:["분노 — {A:이} 참았던 감정이 폭발 직전이다","실망 — {A:이} {B}에게 기대했던 만큼 실망한다"],
+ je:["독점욕 — {A:이} {B:이} 남의 시선을 받는 게 싫다","불안 — {A:이} {B}의 마음이 떠날까 봐 초조하다"],
+ mu:["미안함 — {A:이} 자기 잘못을 알지만 말을 꺼내기 어렵다","안도 — 오해가 풀리며 {A}의 어깨에 힘이 빠진다"],
+ da:["편안함 — 둘 다 말없이 있어도 어색하지 않다","나른함 — 둘 다 늘어져서 아무것도 하기 싫다"],
+ bg:["충격 — {A:이} 믿었던 것이 무너져 말을 잃는다","절박함 — {A:이} {B:을} 잃을까 봐 무엇이든 하려 한다"]}};
+// 분위기 전용 항목 붙이기 (시대 상관없이 쓰이는 문장)
+for(const m in MX.event)MX.event[m].forEach(t=>['date','daily','home','trip'].forEach(c=>{if(D.cats[c])D.cats[c].event.push({t,tags:new Set(),need:[],cat:c,gen:true,mood:new Set([m])})}));
+for(const m in MX.twist)MX.twist[m].forEach(t=>D.twist.push({t,tags:new Set(),need:[],gen:true,mood:new Set([m])}));
+for(const m in MX.point)MX.point[m].forEach(t=>D.point.push({t,tags:new Set(),need:[],gen:true,mood:new Set([m])}));
+// 기존 문장은 키워드로 분위기 자동 분류
+const tagMood=it=>{if(it.mood)return;const s=new Set();for(const m in MOOD_KW)if(MOOD_KW[m].test(it.t))s.add(m);it.mood=s};
+['twist','point','prop'].forEach(k=>D[k].forEach(tagMood));
+for(const c in D.cats)D.cats[c].event.forEach(tagMood);
+let mood=store.get('ev_mood','any');if(!MOOD_OK[mood])mood='any';
+// 분위기에 어긋나는 항목은 빼기 (분류 안 된 중립 항목은 통과)
+function moodOK(it){if(mood==='any'||!it.mood||!it.mood.size)return true;return[...it.mood].some(m=>MOOD_OK[mood].includes(m))&&![...it.mood].some(m=>!MOOD_OK[mood].includes(m)&&!['sw','da'].includes(m))}
+
 
 function josa(n,j){
   const c=n.charCodeAt(n.length-1);let bat=false,rieul=false;
@@ -859,6 +913,7 @@ function valid(k,it){
   const t=on.time&&cur.time?cur.time.it:null;
   if(k==='place')return timeOKforPlace(it,t);
   if(k==='time'&&on.place&&cur.place)return timeOKforPlace(cur.place.it,it);
+  if(['event','twist','prop','point'].includes(k)&&!moodOK(it))return false;
   if(['event','twist','prop'].includes(k)){
     // 장소가 꺼져 있으면 장소 조건(!out 등)은 묻지 않음
     const ctx=ctxTags();const need=it.need.filter(n=>on.place||!['in','out','biz','eat'].includes(n));
@@ -872,6 +927,8 @@ function poolOf(k){const all=k==='place'?places():k==='event'?events():D[k];retu
 function roll(k){
   const all=poolOf(k);let list=all.filter(it=>valid(k,it));
   if(!list.length)list=all.filter(baseOK);if(!list.length)list=all;
+  if(mood!=='any'&&['event','twist','point','prop'].includes(k)){const pr=list.filter(it=>it.mood&&it.mood.has(mood)),al=list.filter(it=>it.mood&&it.mood.size);const want=k==='event'?1:k==='point'?.85:k==='twist'?.6:.25;
+    if(pr.length&&Math.random()<want)list=pr;else if(k==='event'&&al.length)list=al}
   if(era==='p'&&pmode==='war'&&['place','event','twist'].includes(k)){const w=list.filter(it=>it.tags.has('war'));if(w.length&&Math.random()<(k==='place'?.45:.6))list=w}
   cur[k]={it:rnd(list),ab:Math.random()<.5};
 }
@@ -991,7 +1048,7 @@ function plan(){
   }
   return p;
 }
-function twistOK(it){return baseOK(it)&&!it.need.some(n=>['cold','hot','rain','in','out','eat','biz','crowd','abroad'].includes(n))}
+function twistOK(it){return baseOK(it)&&moodOK(it)&&!it.need.some(n=>['cold','hot','rain','in','out','eat','biz','crowd','abroad'].includes(n))}
 function rollCourse(){
   const used=new Set();
   slots=plan().map(s=>{const text=s.fixed||pickC(s.type,used,tripCity);used.add(text);return{...s,text,status:'',tw:null}});
@@ -1134,6 +1191,8 @@ if(PARENT||/embed=1/.test(location.search)){
   
   if(PARENT)PARENT.postMessage({src:'rde',type:'ready'},'*');
 }
+(function(){const box=$('#moodTabs');MOODS.forEach(([k,l])=>{const b=document.createElement('button');b.className='tab'+(k===mood?' on':'');b.dataset.v=k;b.textContent=l;
+  b.onclick=()=>{mood=k;store.set('ev_mood',mood);setSeg('#moodTabs',mood);['event','twist','point','prop'].forEach(f=>{if(!locks[f])roll(f)});fixChain();renderEv();rollCourse()};box.appendChild(b)})})();
 fillRegion();
 $('#region').onchange=e=>{region=e.target.value;store.set('ev_region',region);syncRegion();['place','event'].forEach(k=>{if(!locks[k])roll(k)});fixChain('place');renderEv()};
 FIELDS.forEach(([k])=>roll(k));fixChain();renderEv();syncCourseUI();rollCourse();
