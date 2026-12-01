@@ -142,7 +142,6 @@ body.embed:not(.setopen) #courseMode #lenRow,body.embed:not(.setopen) #courseMod
   </div>
   <div class="toolbar">
     <button class="tab bgm" id="bgmBtn" type="button" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="bgmLab">BGM 켜기</span></button>
-    <button class="tab zt" id="bmCopy" type="button" title="제타 채팅방에 작은 주사위 버튼을 띄우는 북마크 코드를 복사해요">📋 제타용 북마클릿 복사</button>
     <a class="tab zt" href="zeta-dice.user.js" target="_blank" rel="noopener" title="탬퍼몽키가 있으면 바로 설치 화면이 떠요">⬇ 유저스크립트 설치</a>
     <a class="tab zt zhelp" href="install.html" target="_blank" rel="noopener">설치 방법?</a>
   </div>
@@ -236,7 +235,7 @@ body.embed:not(.setopen) #courseMode #lenRow,body.embed:not(.setopen) #courseMod
     <div class="out" id="outCo"></div>
     <p class="count" id="countCo"></p>
   </section>
-<p class="foot"><a href="install.html" style="color:var(--acc)">▶ 제타 채팅방 안에서 쓰기 (북마클릿·유저스크립트)</a><br>배경음악: 직접 제작한 곡이라 저작권 걱정 없어요 · 폰트: Neo둥근모, 갈무리 (SIL 오픈 폰트 라이선스)</p>
+<p class="foot"><a href="install.html" style="color:var(--acc)">▶ 제타 채팅방 안에서 쓰기 (유저스크립트)</a><br>배경음악: 직접 제작한 곡이라 저작권 걱정 없어요 · 폰트: Neo둥근모, 갈무리 (SIL 오픈 폰트 라이선스)</p>
 </div>
 <div class="toast" id="toast">복사했어요</div>
 
@@ -1214,8 +1213,6 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');se
 async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('복사했어요')}catch(e){
   const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
   try{document.execCommand('copy');toast('복사했어요')}catch(_){toast('복사가 막혀 있어요. 아래 글을 길게 눌러 복사해 주세요')}ta.remove()}}
-const BM="javascript:(function(){if(window.__RDE__){__RDE__.toggle();return}var s=document.createElement('script');s.src='https://randomevent.vercel.app/zeta-dice.js?v='+Date.now();document.body.appendChild(s)})()";
-$('#bmCopy').onclick=async()=>{await copy(BM);toast('복사했어요! 북마크 주소칸에 붙여넣기')};
 $('#copyEv').onclick=()=>copy(evText());$('#copyCo').onclick=()=>copy(coText());
 ['nM','nF'].forEach(id=>$('#'+id).oninput=e=>{store.set('ev_'+id,e.target.value);renderEv();renderCo()});
 document.querySelectorAll('#modeTabs .tab').forEach(b=>b.onclick=()=>{
