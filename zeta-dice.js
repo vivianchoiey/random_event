@@ -23,17 +23,17 @@
   .bar b{font-weight:600}
   .bar button{margin-left:auto;background:none;border:0;color:#fdf6e8;font:600 18px/1 system-ui;cursor:pointer;padding:2px 6px}
   iframe{flex:1;width:100%;border:0;background:#fbf1dc}
-  .grip{position:absolute;left:-4px;bottom:-4px;width:18px;height:18px;cursor:nesw-resize;touch-action:none;background:linear-gradient(45deg,#2b1d3a 0 50%,transparent 50%)}
+  .grip{position:absolute;left:0;bottom:0;width:22px;height:22px;cursor:nesw-resize;touch-action:none;z-index:2;background:repeating-linear-gradient(45deg,#2b1d3a 0 2px,transparent 2px 5px);clip-path:polygon(0 0,0 100%,100% 100%);opacity:.7}.grip:hover{opacity:1}.grip.gr{left:auto;right:0;cursor:nwse-resize;background:repeating-linear-gradient(-45deg,#2b1d3a 0 2px,transparent 2px 5px);clip-path:polygon(100% 0,100% 100%,0 100%)}.sz{margin-left:auto;display:flex;gap:4px}.sz button{background:#ffd23f;color:#2b1d3a;border:0;width:22px;height:20px;font:700 13px/1 system-ui,sans-serif;cursor:pointer;padding:0}.sz button:hover{background:#fff}
   .pane.drag iframe{pointer-events:none}
   .fail{padding:24px 18px;font:14px/1.6 system-ui,sans-serif;color:#2b1d3a}
   .fail a{display:inline-block;margin-top:10px;background:#ff5c8d;color:#fff;padding:8px 14px;text-decoration:none}
   .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#ffd23f;color:#2b1d3a;font:600 13px system-ui,sans-serif;padding:8px 14px;
     box-shadow:0 -2px 0 #2b1d3a,0 2px 0 #2b1d3a,-2px 0 0 #2b1d3a,2px 0 0 #2b1d3a;opacity:0;transition:opacity .2s;pointer-events:none}
   .toast.show{opacity:1}
-  @media (max-width:640px){.pane{left:0!important;right:0!important;top:auto!important;bottom:0;width:auto!important;height:58vh!important;max-width:none}.grip{display:none}}
+  @media (max-width:640px){.pane{left:0!important;right:0!important;top:auto!important;bottom:0;width:auto!important;height:var(--shh,58vh)!important;max-width:none}.grip{display:none}}
   </style>
   <button class="fab" title="랜덤 데이트 발생기" aria-label="랜덤 데이트 발생기 열기"><svg viewBox="0 0 8 8"><path fill="#fffaf0" d="M1 1h6v6H1z"/><path fill="#2b1d3a" d="M1 0h6v1H1zM0 1h1v6H0zM7 1h1v6H7zM1 7h6v1H1zM2 2h1v1H2zM5 2h1v1H5zM2 5h1v1H2zM5 5h1v1H5z"/></svg></button>
-  <div class="pane" hidden><div class="bar"><b>▶ 랜덤 데이트 발생기</b><button class="x" title="닫기" aria-label="닫기">×</button></div><div class="body"></div><div class="grip" title="끌어서 크기 조절"></div></div>
+  <div class="pane" hidden><div class="bar"><b>▶ 랜덤 데이트 발생기</b><span class="sz"><button class="sm" title="창 작게" aria-label="창 작게">－</button><button class="lg" title="창 크게" aria-label="창 크게">＋</button></span><button class="x" title="닫기" aria-label="닫기">×</button></div><div class="body"></div><div class="grip" title="끌어서 크기 조절"></div><div class="grip gr" title="끌어서 크기 조절"></div></div>
   <div class="toast"></div>`;
   (document.body || document.documentElement).appendChild(host);
   const fab = sh.querySelector('.fab'), pane = sh.querySelector('.pane'), body = sh.querySelector('.body'), toastEl = sh.querySelector('.toast');
@@ -83,9 +83,34 @@
   const ss = (ls.get(SKEY) || '').split(',').map(Number);
   if (ss.length === 2 && ss.every(n => n > 0)) { pane.style.width = ss[0] + 'px'; pane.style.height = ss[1] + 'px'; }
   let rs = null;
-  grip.addEventListener('pointerdown', e => { const r = pane.getBoundingClientRect(); rs = { x: e.clientX, y: e.clientY, w: r.width, h: r.height, right: r.right }; pane.classList.add('drag'); grip.setPointerCapture(e.pointerId); e.preventDefault(); });
-  grip.addEventListener('pointermove', e => { if (!rs) return; const w = Math.max(300, rs.w + (rs.x - e.clientX)), h = Math.max(320, rs.h + (e.clientY - rs.y)); pane.style.width = w + 'px'; pane.style.height = h + 'px'; if (pane.style.left) pane.style.left = (rs.right - w) + 'px'; });
-  grip.addEventListener('pointerup', () => { if (!rs) return; rs = null; pane.classList.remove('drag'); ls.set(SKEY, Math.round(pane.offsetWidth) + ',' + Math.round(pane.offsetHeight)); });
+  const save = () => ls.set(SKEY, Math.round(pane.offsetWidth) + ',' + Math.round(pane.offsetHeight));
+  sh.querySelectorAll('.grip').forEach(g => {
+    const right = g.classList.contains('gr');
+    g.addEventListener('pointerdown', e => { const r = pane.getBoundingClientRect();
+      if (right && !pane.style.left) { pane.style.left = r.left + 'px'; pane.style.right = 'auto'; }
+      rs = { x: e.clientX, y: e.clientY, w: r.width, h: r.height, right: r.right, gr: right }; pane.classList.add('drag'); g.setPointerCapture(e.pointerId); e.preventDefault(); });
+    g.addEventListener('pointermove', e => { if (!rs) return;
+      const w = Math.min(innerWidth - 20, Math.max(300, rs.gr ? rs.w + (e.clientX - rs.x) : rs.w + (rs.x - e.clientX))), h = Math.min(innerHeight - 20, Math.max(320, rs.h + (e.clientY - rs.y)));
+      pane.style.width = w + 'px'; pane.style.height = h + 'px'; if (!rs.gr && pane.style.left) pane.style.left = (rs.right - w) + 'px'; });
+    g.addEventListener('pointerup', () => { if (!rs) return; rs = null; pane.classList.remove('drag'); save(); });
+  });
+  // －/＋ 버튼: PC는 창 크기 단계, 폰은 아래 시트 높이 단계
+  const STEPS = [[320, 420], [360, 540], [440, 680], [540, 820], [680, 960]], VH = [40, 58, 75, 90], VKEY = 'rde-sheet-h';
+  const mob = () => matchMedia('(max-width:640px)').matches;
+  let vh = +(ls.get(VKEY) || 58); if (!VH.includes(vh)) vh = 58; pane.style.setProperty('--shh', vh + 'vh');
+  const step = d => {
+    if (mob()) { const i = Math.max(0, Math.min(VH.length - 1, VH.indexOf(vh) + d)); vh = VH[i]; pane.style.setProperty('--shh', vh + 'vh'); ls.set(VKEY, vh); return; }
+    const W = pane.offsetWidth; let i = STEPS.findIndex(s => s[0] >= W - 10); if (i < 0) i = STEPS.length - 1;
+    i = Math.max(0, Math.min(STEPS.length - 1, i + (STEPS[i][0] > W + 10 && d > 0 ? 0 : d)));
+    const r = pane.getBoundingClientRect(), w = Math.min(innerWidth - 20, STEPS[i][0]), h = Math.min(innerHeight - 20, STEPS[i][1]);
+    pane.style.width = w + 'px'; pane.style.height = h + 'px';
+    if (pane.style.left) pane.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.right - w)) + 'px';
+    if (pane.style.top) pane.style.top = Math.max(10, Math.min(innerHeight - h - 10, parseFloat(pane.style.top))) + 'px';
+    save();
+  };
+  sh.querySelector('.sm').addEventListener('click', e => { e.stopPropagation(); step(-1); });
+  sh.querySelector('.lg').addEventListener('click', e => { e.stopPropagation(); step(1); });
+  ['pointerdown', 'mousedown', 'touchstart'].forEach(ev => sh.querySelector('.sz').addEventListener(ev, e => e.stopPropagation()));
   // 발생기에서 [입력창에 넣기]를 누르면 제타 입력칸에 글을 넣음
   const insert = text => {
     const ta = [...document.querySelectorAll(TA)].find(t => t.offsetParent !== null) || document.querySelector(TA);
