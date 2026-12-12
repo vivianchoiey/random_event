@@ -130,6 +130,26 @@ body.embed .main .cp{flex:0 0 auto;padding:10px 14px;font-size:var(--fs)}
 .moodbox{background:var(--card);padding:12px 14px 12px;margin:4px 4px 22px}#moodTabs{margin-bottom:4px}.moodbox h2{margin-bottom:10px}#moodTabs .tab.on{background:var(--acc);color:#fff}
 body.embed .moodbox{padding:8px 10px 12px;margin:4px 4px 16px}body.embed .moodbox h2{margin-bottom:6px}body.embed #moodTabs{gap:6px;margin-bottom:4px}body.embed #moodTabs .tab{padding:5px 8px}
 body.embed:not(.setopen) #courseMode #lenRow,body.embed:not(.setopen) #courseMode #destRow:not([style*="none"]){display:flex!important}
+
+/* ---- 정리: 덜 번잡하게 ---- */
+.ib.wide{width:30px!important;padding:0!important;font-size:0!important;gap:0!important;display:grid!important;place-items:center}
+.ib.wide svg{width:16px;height:16px}
+.btns{gap:7px}
+.hint{opacity:.85;margin:-2px 6px 12px}
+.row{padding:9px 14px}
+#moodTabs,#catTabs{gap:6px}
+#moodTabs .tab,#catTabs .tab{padding:4px 10px;font-size:calc(var(--fs) - 1px)}
+.moodbox{padding:10px 12px 12px}
+.moodbox h2{font-size:calc(var(--fs) + 2px);margin-bottom:8px}
+#courseMode .opts{row-gap:8px;column-gap:14px;margin:0 6px 10px}
+@media (max-width:480px){
+ .slot{grid-template-columns:52px 1fr auto;gap:8px;padding:9px 12px}
+ .row{grid-template-columns:18px max-content 1fr auto;align-items:center;gap:8px}
+ .row .lab{grid-column:2;grid-row:1;min-width:76px;text-align:center}
+ .row .val{grid-column:3;grid-row:1}
+ .row .btns{grid-column:4;grid-row:1}
+ .ib.wide{width:28px!important;height:26px}
+}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -188,7 +208,7 @@ body.embed:not(.setopen) #courseMode #lenRow,body.embed:not(.setopen) #courseMod
       <button class="tab" data-cat="all">전부 섞기</button>
     </div>
     <div class="opts" id="regionRow"><span>지역</span><select id="region" aria-label="지역"></select><span class="rhint" id="regionHint"></span></div>
-    <p class="hint">시간·장소·날씨에 안 맞는 사건은 알아서 빠져요 (밤에 미술관, 실내에서 소나기 피하기 같은 것) · 네모 체크를 풀면 그 항목 제외 · [고정]은 다시 뽑아도 그대로 · [랜덤]은 그 줄만 다시 뽑기</p>
+    <p class="hint">체크 풀면 빠지고 · 자물쇠는 그대로 두기 · 주사위는 그 줄만 다시</p>
     <div class="card px" id="rows"></div>
     <div class="main">
       <button class="big go" id="rollAll"><span class="dz"></span>전체 랜덤 뽑기</button>
@@ -226,7 +246,7 @@ body.embed:not(.setopen) #courseMode #lenRow,body.embed:not(.setopen) #courseMod
       <label><input type="radio" name="twn" value="3"> 3개</label>
       <label><input type="radio" name="twn" value="r"> 랜덤 (1~3개)</label>
     </div>
-    <p class="hint">일정 줄을 누르면 (완료) → (진행중) → 표시 없음 순서로 바뀌어요 · [랜덤]은 그 일정만 다시 뽑기</p>
+    <p class="hint">줄을 누르면 (완료)·(진행중) 표시 · 주사위는 그 일정만 다시</p>
     <div class="card px" id="slots"></div>
     <div class="main">
       <button class="big go" id="rollCourse"><span class="dz"></span>코스 랜덤 뽑기</button>
