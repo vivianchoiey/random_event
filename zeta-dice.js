@@ -31,7 +31,19 @@
     box-shadow:0 -2px 0 #2b1d3a,0 2px 0 #2b1d3a,-2px 0 0 #2b1d3a,2px 0 0 #2b1d3a;opacity:0;transition:opacity .2s;pointer-events:none}
   .toast.show{opacity:1}
   @media (max-width:640px){.pane{left:0!important;right:0!important;top:auto!important;bottom:0;width:auto!important;height:var(--shh,58vh)!important;max-width:none}.grip{display:none}}
-  </style>
+  
+  /* 새 테마: Y2K 크롬 */
+  .fab{width:34px;height:34px;border-radius:50%;opacity:.8;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#ff9ad6 32%,#e3309c 75%,#a8136f 100%)!important;box-shadow:0 3px 8px rgba(200,40,140,.4)!important}
+  .fab svg{filter:drop-shadow(0 1px 0 rgba(120,0,70,.4))}
+  .pane{border-radius:20px;border:3px solid transparent;background:linear-gradient(180deg,#f8fbff,#eef3fb) padding-box,linear-gradient(180deg,#ffffff 0%,#e9eef8 38%,#c4cee3 52%,#edf1f9 74%,#ffffff 100%) border-box!important;box-shadow:0 14px 40px rgba(40,60,130,.3),0 0 0 1px rgba(150,165,200,.6)!important;overflow:hidden}
+  .bar{background:linear-gradient(180deg,#fdfeff,#e4eaf7)!important;color:#1b2a5a!important;font:800 14px/1 Pretendard,system-ui,sans-serif!important;border-bottom:2px solid #c8d2e8;padding:9px 8px 9px 10px!important}
+  .bar::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#86dfff 30%,#1aa3e8 72%,#0b6fb3 100%);box-shadow:0 1px 4px rgba(20,120,200,.4)}
+  .bar b{font-weight:800!important}
+  .bar button,.bar .sz button{color:#5d6f9a!important;opacity:1!important}
+  .bar .x{color:#fff!important;width:22px;height:22px;border-radius:50%;padding:0!important;font-size:14px!important;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff 0 10%,#ff8ed0 35%,#e0309a 100%)!important}
+  .bar button:hover,.bar .sz button:hover{color:#e3309c!important}
+  .grip{background:repeating-linear-gradient(45deg,#9fb0d4 0 2px,transparent 2px 5px)!important}
+</style>
   <button class="fab" title="랜덤 데이트 발생기" aria-label="랜덤 데이트 발생기 열기"><svg viewBox="0 0 8 8"><path fill="#fffaf0" d="M1 1h6v6H1z"/><path fill="#2b1d3a" d="M1 0h6v1H1zM0 1h1v6H0zM7 1h1v6H7zM1 7h6v1H1zM2 2h1v1H2zM5 2h1v1H5zM2 5h1v1H2zM5 5h1v1H5z"/></svg></button>
   <div class="pane" hidden><div class="bar"><b>▶ 랜덤 데이트 발생기</b><span class="sz"><button class="sm" title="창 작게" aria-label="창 작게">－</button><button class="lg" title="창 크게" aria-label="창 크게">＋</button></span><button class="x" title="닫기" aria-label="닫기">×</button></div><div class="body"></div><div class="grip" title="끌어서 크기 조절"></div><div class="grip gr" title="끌어서 크기 조절"></div></div>
   <div class="toast"></div>`;

@@ -188,9 +188,90 @@ body.fold .setbtn span{color:var(--sub);overflow:hidden;text-overflow:ellipsis;w
 #modeTabs{display:grid!important;grid-template-columns:1fr 1fr;gap:0!important;margin:0 4px 14px!important;box-shadow:0 -2px 0 0 var(--ink),0 2px 0 0 var(--ink),-2px 0 0 0 var(--ink),2px 0 0 0 var(--ink);background:#fff}
 #modeTabs .tab{box-shadow:none!important;padding:8px 0!important;text-align:center;background:#fff}
 #modeTabs .tab.on{background:var(--acc)!important;color:#fff!important}
+
+/* ================= 새 테마: Y2K 크롬 (2026-12) ================= */
+html{background:radial-gradient(circle at 15% 0%,#ffffff 0,#e8f0fd 35%,#dde3f8 65%,#ece0f7 100%) #e8f0fd!important;min-height:100%}
+body{background:transparent!important;min-height:100vh}
+body.embed .titlebar{display:none!important}
+.day{background:linear-gradient(180deg,#a3e6ff 0%,#35b6f2 48%,#159be0 52%,#52c6f7 100%)!important;border-radius:999px;padding:2px 12px!important;font-weight:800!important;color:#fff!important}
+.tm{color:#1a8fd0!important;font-weight:800!important}
+.tw{color:#d12f8f!important}
+.st2{color:#fff!important;opacity:.92}
+.st{border-radius:999px}
+
+:root{--ink:#1b2a5a;--sub:#5d6f9a;--line:#e3e9f4;--acc:#e3309c;--bg:#eef3fc;--card:#ffffff;--sky:#159be0}
+body{--ff:Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif!important;--fb:600!important;font-family:var(--ff)!important;-webkit-font-smoothing:antialiased!important;font-smooth:auto!important;line-height:1.6!important;color:var(--ink)!important;
+ background:radial-gradient(circle at 15% 0%,#ffffff 0,#e8f0fd 35%,#dde3f8 65%,#ece0f7 100%) fixed!important;background-size:auto!important}
+*{font-family:inherit}
+.px,.tab,.ib,.big,.card,.set,.out,.setbtn,.moodbox,input,select,.toast,#modeTabs,.lab{box-shadow:none!important}
+.tab.on::before{content:none!important}
+/* 창 틀 */
+.wrap{max-width:680px!important;border:3px solid transparent;border-radius:24px;background:linear-gradient(180deg,#f8fbff,#eef3fb) padding-box,linear-gradient(180deg,#ffffff 0%,#e9eef8 38%,#c4cee3 52%,#edf1f9 74%,#ffffff 100%) border-box;box-shadow:0 14px 40px rgba(60,80,150,.18),0 0 0 1px rgba(150,165,200,.5)!important;padding:0 18px 18px;overflow:hidden}
+body.embed .wrap{border:0;border-radius:0;background:none;box-shadow:none!important;padding:0;overflow:visible}
+.titlebar{display:flex!important;align-items:center;gap:12px;margin:0 -18px 16px!important;padding:12px 16px!important;background:linear-gradient(180deg,#fdfeff,#e4eaf7)!important;border-bottom:2px solid #c8d2e8;box-shadow:none!important;color:var(--ink)!important}
+.titlebar::before{content:"";flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#86dfff 30%,#1aa3e8 72%,#0b6fb3 100%);box-shadow:0 2px 6px rgba(20,120,200,.4)}
+.titlebar>div:first-child{flex:1}
+.titlebar h1{font-size:20px!important;font-weight:900!important;letter-spacing:-.01em;color:var(--ink)!important;text-shadow:none!important;margin:0!important}
+.titlebar .lead{font-size:12.5px!important;color:var(--sub)!important;margin:0!important}.titlebar .blink{display:none}
+.titlebar .hearts{display:none!important}
+.titlebar::after{content:"–  □  ×";flex:none;font-size:13px;color:#6b7da6;letter-spacing:2px;font-weight:700}
+/* 버튼(기본: 크롬 알약) */
+.tab{font-family:var(--ff)!important;border:1px solid #b8c5df!important;border-radius:999px!important;background:linear-gradient(180deg,#ffffff,#e3e9f5)!important;color:var(--ink)!important;padding:7px 13px!important;font-weight:600!important;box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(60,80,150,.08)!important}
+.tab.on{color:#fff!important;border-color:#c62f92!important;background:linear-gradient(180deg,#ffb3e0 0%,#ff58b8 48%,#e3309c 52%,#ff74c8 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 8px rgba(227,48,156,.32)!important;text-shadow:0 1px 1px rgba(150,20,90,.3)}
+.toolbar{gap:6px!important;margin-bottom:12px!important}.toolbar .tab{font-size:12.5px!important;padding:5px 12px!important}
+.setbtn{border-radius:14px!important;padding:10px 14px!important}
+/* 지금 뭐가 땡겨? */
+.moodbox{background:#fff!important;border:1px solid #d3dbee!important;border-radius:18px!important;padding:16px 16px 14px!important;box-shadow:0 0 0 4px #eef2fa,0 4px 14px rgba(60,80,150,.08)!important}
+.moodbox h2{font-size:26px!important;font-weight:900!important;line-height:1.15!important;color:var(--ink)!important;letter-spacing:-.02em;margin:0 0 4px!important}
+.moodbox h2 em{font-style:normal;background:linear-gradient(90deg,#ff4fb4,#8b5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.moodbox .msub{color:var(--sub)!important;font-size:13px!important}
+.relrow{border-bottom:1px dashed #d3dbee!important}.relrow>span,.relrow .relq{color:var(--ink)!important;font-size:13.5px!important}
+#relSel,#region,#city,.set input{font-family:var(--ff)!important;font-size:14px!important;font-weight:700;color:var(--ink)!important;border:1px solid #aebbd8!important;border-radius:12px!important;padding:7px 12px!important;background:linear-gradient(180deg,#ffffff,#e6ecf7)!important;box-shadow:inset 0 1px 0 #fff!important}
+.set input{font-weight:500;background:#fff!important;width:100%}
+#moodTabs{gap:6px!important}#moodTabs .tab{font-size:13px!important;padding:6px 11px!important;background:#fff!important}
+#moodTabs .tab.on{background:linear-gradient(180deg,#ffb3e0 0%,#ff58b8 48%,#e3309c 52%,#ff74c8 100%)!important}
+#relTabs{display:none}
+/* 사건/코스 */
+#modeTabs{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;background:none!important;margin:0 0 12px!important}
+#modeTabs .tab{border-radius:14px!important;padding:10px 0!important;font-size:15px!important;font-weight:800!important;text-align:center}
+#modeTabs .tab.on{border-color:#0b78bf!important;background:linear-gradient(180deg,#a3e6ff 0%,#35b6f2 48%,#159be0 52%,#52c6f7 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 8px rgba(21,155,224,.32)!important;text-shadow:0 1px 1px rgba(10,90,150,.3)}
+#catTabs{gap:2px!important;border-bottom:1px solid #c8d2e8;margin-bottom:12px!important;padding:0 4px}
+#catTabs .tab{background:none!important;border:1px solid transparent!important;border-bottom:0!important;border-radius:10px 10px 0 0!important;box-shadow:none!important;color:var(--sub)!important;padding:6px 12px!important;margin-bottom:-1px;font-size:13.5px!important}
+#catTabs .tab.on{background:#fff!important;border-color:#c8d2e8!important;color:var(--ink)!important;font-weight:800!important;text-shadow:none}
+.set{background:#fff!important;border:1px solid #d3dbee!important;border-radius:18px!important;padding:16px!important;margin-bottom:14px!important}
+.set h2{color:var(--sub)!important;font-weight:700!important}
+.set .tab{font-size:13px!important;padding:6px 11px!important}
+.opts{color:var(--ink)!important;font-size:13.5px!important}
+/* 결과 칸 */
+.card{background:#fff!important;border:1px solid #d3dbee!important;border-radius:18px!important;box-shadow:0 0 0 4px #eef2fa,0 4px 14px rgba(60,80,150,.08)!important;overflow:hidden}
+.row,.slot{border-bottom:1px solid #edf1f8!important}
+.row:last-child,.slot:last-child{border-bottom:0!important}
+.lab{background:none!important;color:#1a8fd0!important;font-weight:800!important;font-size:12.5px!important;letter-spacing:.02em;padding:0!important}
+.val{font-size:15px!important;line-height:1.5!important;color:#14213f}
+.ib{width:30px!important;height:30px!important;border-radius:50%!important;border:1px solid #b8c5df!important;background:linear-gradient(180deg,#ffffff,#dfe6f3)!important;color:#4d5f8a!important;box-shadow:inset 0 1px 0 #fff!important}
+.ib.locked{color:#fff!important;border-color:#0b78bf!important;background:linear-gradient(180deg,#a3e6ff 0%,#35b6f2 48%,#159be0 52%,#52c6f7 100%)!important}
+.ib svg{width:15px;height:15px}
+.slot .t,.slot time,.slot>span:first-child{color:#1a8fd0}
+/* 큰 버튼 */
+.big{font-family:var(--ff)!important;border-radius:999px!important;font-weight:800!important;letter-spacing:0!important;padding:14px!important;font-size:15px!important}
+.big:active{transform:translateY(1px)}
+.big.go,.big.ins{color:#fff!important;border:2px solid #c62f92!important;background:linear-gradient(180deg,#ffb3e0 0%,#ff58b8 48%,#e3309c 52%,#ff74c8 100%)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 6px 16px rgba(227,48,156,.3)!important;text-shadow:0 1px 1px rgba(150,20,90,.35)}
+body.embed .big.go{border-color:#0b78bf!important;background:linear-gradient(180deg,#a3e6ff 0%,#35b6f2 48%,#159be0 52%,#52c6f7 100%)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 4px 12px rgba(21,155,224,.28)!important;text-shadow:0 1px 1px rgba(10,90,150,.35)}
+.big.cp{color:var(--ink)!important;border:1px solid #b8c5df!important;background:linear-gradient(180deg,#ffffff,#dfe6f3)!important;box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(60,80,150,.1)!important}
+.out{background:#f6f9fe!important;color:#2a3a66!important;border:1px solid #d3dbee!important;border-radius:16px!important;font-size:13px!important;line-height:1.6!important}
+.out::after{color:#1a8fd0!important}
+.hint,.count{color:var(--sub)!important;font-size:12.5px!important}
+.foot{color:var(--sub)!important}
+.toast{font-family:var(--ff)!important;border-radius:999px!important;color:#fff!important;font-weight:700;background:linear-gradient(180deg,#ffb3e0 0%,#ff58b8 48%,#e3309c 52%,#ff74c8 100%)!important;border:2px solid #c62f92;padding:9px 18px!important}
+input[type=checkbox],input[type=radio]{border:1.5px solid #8fa1c8!important;border-radius:50%!important;width:16px!important;height:16px!important;background:linear-gradient(180deg,#fff,#e3e9f5)!important}
+input[type=checkbox]{border-radius:5px!important}
+input[type=checkbox]:checked,input[type=radio]:checked{background:linear-gradient(180deg,#ffb3e0 0%,#ff58b8 48%,#e3309c 52%,#ff74c8 100%)!important;border-color:#c62f92!important}
+input[type=checkbox]:checked::after,input[type=radio]:checked::after{background:#fff!important;border-radius:50%}
+.bgm .eq i{background:var(--acc)!important}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 </head>
 <body>
 <div class="wrap">
@@ -204,7 +285,7 @@ body.fold .setbtn span{color:var(--sub);overflow:hidden;text-overflow:ellipsis;w
     <a class="tab zt zhelp" href="install.html" target="_blank" rel="noopener">설치 방법?</a>
   </div>
   <button class="tab setbtn" id="setBtn" type="button">⚙ 설정<span id="setSum"></span></button>
-  <div class="moodbox px" id="moodBox"><h2>지금 뭐가 땡겨?</h2><p class="msub">고르면 사건·변수·감정까지 그 분위기로만 나와요</p><div class="relrow"><span>둘이 지금</span><select id="relSel" aria-label="둘이 지금 어떤 사이"></select><span class="relq">사이</span></div><div class="tabs seg" id="moodTabs"></div></div>
+  <div class="moodbox px" id="moodBox"><h2>지금 뭐가 <em>땡겨?</em></h2><p class="msub">고르면 사건·변수·감정까지 그 분위기로만 나와요</p><div class="relrow"><span>둘이 지금</span><select id="relSel" aria-label="둘이 지금 어떤 사이"></select><span class="relq">사이</span></div><div class="tabs seg" id="moodTabs"></div></div>
   <div class="tabs" id="modeTabs">
     <button class="tab on" data-mode="event">사건 뽑기</button>
     <button class="tab" data-mode="course">코스 뽑기</button>
@@ -293,7 +374,7 @@ body.fold .setbtn span{color:var(--sub);overflow:hidden;text-overflow:ellipsis;w
     <div class="out" id="outCo"></div>
     <p class="count" id="countCo"></p>
   </section>
-<p class="foot"><a href="install.html" style="color:var(--acc)">▶ 제타 채팅방 안에서 쓰기 (유저스크립트)</a><br>배경음악: 직접 제작한 곡이라 저작권 걱정 없어요 · 폰트: Neo둥근모, 갈무리 (SIL 오픈 폰트 라이선스)</p>
+<p class="foot"><a href="install.html" style="color:var(--acc)">▶ 제타 채팅방 안에서 쓰기 (유저스크립트)</a><br>배경음악: 직접 제작한 곡이라 저작권 걱정 없어요 · 폰트: Pretendard (SIL 오픈 폰트 라이선스)</p>
 </div>
 <div class="toast" id="toast">복사했어요</div>
 
@@ -1352,8 +1433,8 @@ function fitFont(){
     const c=[1,2,3,4].map(k=>16*k/dpr).filter(x=>x>=12&&x<=17);
     fs=c.length?c.sort((a,b)=>Math.abs(a-14)-Math.abs(b-14))[0]:16;
   }
-  fs=dpr<2?Math.max(12,fs-2):12; // 전체적으로 한 단계 작게 (PC -2px, 폰 -1px)
-  const b=document.body.style;b.setProperty('--fs',fs+'px');b.setProperty('--fh',(fs*2)+'px');b.setProperty('--labw',Math.round(fs*7.4)+'px');
+  fs=window.innerWidth<=480?14:15; // 새 테마(Y2K 크롬): 일반 글씨라 고정 크기
+  const b=document.body.style;b.setProperty('--fs',fs+'px');b.setProperty('--fh',(fs*2)+'px');b.setProperty('--labw',Math.round(fs*5.2)+'px');
 }
 fitFont();window.addEventListener('resize',fitFont);
 document.querySelectorAll('.dz').forEach(x=>x.innerHTML=IC.dice);
