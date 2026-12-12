@@ -1485,6 +1485,20 @@ $('#region').onchange=e=>{region=e.target.value;store.set('ev_region',region);sy
 FIELDS.forEach(([k])=>roll(k));fixChain();renderEv();syncCourseUI();rollCourse();
 
 /* PC에서도 설정 접기 */
+
+/* 제타 창의 가−/가＋: 화면 배율로 글씨 크기 조절 (이 브라우저에 기억) */
+(function(){
+  const Z=[.7,.78,.86,.93,1,1.08,1.16],K='ev_zoom';
+  let z=1;try{z=parseFloat(localStorage.getItem(K))||1}catch(e){}
+  const apply=()=>{if(!document.body.classList.contains('embed'))return;document.body.style.zoom=z===1?'':z};
+  apply();
+  addEventListener('message',e=>{
+    const m=e.data;if(!m||m.src!=='rde'||m.type!=='zoom')return;
+    let i=Z.indexOf(z);if(i<0)i=4;i=Math.max(0,Math.min(Z.length-1,i+(m.d>0?1:-1)));z=Z[i];
+    try{localStorage.setItem(K,z)}catch(err){}
+    apply();if(typeof toast==='function')toast('글씨 크기 '+Math.round(z*100)+'%');
+  });
+})();
 if(!document.body.classList.contains('embed')){
   const pcSum=()=>{try{const e={m:'현대',n:'90년대',g:'경성',j:'조선',f:'로판',s:'센티넬버스',w:'무협',p:'페르녹스'}[era]+(era==='p'?(ph==='ea'?'(초기)':'')+(pmode==='war'?'·전투':''):'');const c=era==='p'?'':CLS_LABEL[era][CLS_KEYS.indexOf(cls)];const nm=names();const rg=regionOK()&&region?' / '+region:'';$('#setSum').textContent=`${nm.M}·${nm.F} / ${e} / ${c}${rg}`}catch(_){}};
   $('#setBtn').onclick=()=>{document.body.classList.toggle('setopen');$('#setBtn').firstChild.textContent=document.body.classList.contains('setopen')?'⚙ 설정 접기':'⚙ 설정'};
