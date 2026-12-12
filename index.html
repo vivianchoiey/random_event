@@ -224,7 +224,7 @@ body.embed .wrap{border:0;border-radius:0;background:none;box-shadow:none!import
 /* 지금 뭐가 땡겨? */
 .moodbox{background:#fff!important;border:1px solid #d3dbee!important;border-radius:18px!important;padding:16px 16px 14px!important;box-shadow:0 0 0 4px #eef2fa,0 4px 14px rgba(60,80,150,.08)!important}
 .moodbox h2{font-size:26px!important;font-weight:900!important;line-height:1.15!important;color:var(--ink)!important;letter-spacing:-.02em;margin:0 0 4px!important}
-.moodbox h2 em{font-style:normal;background:linear-gradient(90deg,#ff4fb4,#8b5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.moodbox h2 em{font-style:normal}
 .moodbox .msub{color:var(--sub)!important;font-size:13px!important}
 .relrow{border-bottom:1px dashed #d3dbee!important}.relrow>span,.relrow .relq{color:var(--ink)!important;font-size:13.5px!important}
 #relSel,#region,#city,.set input{font-family:var(--ff)!important;font-size:14px!important;font-weight:700;color:var(--ink)!important;border:1px solid #aebbd8!important;border-radius:12px!important;padding:7px 12px!important;background:linear-gradient(180deg,#ffffff,#e6ecf7)!important;box-shadow:inset 0 1px 0 #fff!important}
@@ -286,7 +286,7 @@ input[type=checkbox]:checked::after,input[type=radio]:checked::after{background:
     <a class="tab zt zhelp" href="install.html" target="_blank" rel="noopener">설치 방법?</a>
   </div>
   <button class="tab setbtn" id="setBtn" type="button">⚙ 설정<span id="setSum"></span></button>
-  <div class="moodbox px" id="moodBox"><h2>지금 뭐가 <em>땡겨?</em></h2><p class="msub">고르면 사건·변수·감정까지 그 분위기로만 나와요</p><div class="relrow"><span>둘이 지금</span><select id="relSel" aria-label="둘이 지금 어떤 사이"></select><span class="relq">사이</span></div><div class="tabs seg" id="moodTabs"></div></div>
+  <div class="moodbox px" id="moodBox"><h2>오늘은 어떤 분위기로 할까?</h2><p class="msub">고르면 사건·변수·감정까지 그 분위기로만 나와요</p><div class="relrow"><span>둘이 지금</span><select id="relSel" aria-label="둘이 지금 어떤 사이"></select><span class="relq">사이</span></div><div class="tabs seg" id="moodTabs"></div></div>
   <div class="tabs" id="modeTabs">
     <button class="tab on" data-mode="event">사건 뽑기</button>
     <button class="tab" data-mode="course">코스 뽑기</button>
@@ -1061,7 +1061,7 @@ function fill(t,ab){const n=names();const map={M:n.M,F:n.F,A:ab?n.M:n.F,B:ab?n.F
   return t.replace(/\{([MFAB])(?::([^}]+))?\}/g,(m,k,j)=>map[k]+(j?josa(map[k],j):''))}
 
 /* ---------- 사건 모드 ---------- */
-const FIELDS=[['time','때'],['weather','날씨'],['place','장소'],['event','사건'],['twist','변수'],['point','감정 포인트'],['prop','소품']];
+const FIELDS=[['time','때'],['weather','날씨'],['place','장소'],['event','사건'],['twist','변수'],['point','감정'],['prop','소품']];
 let cat='date';const cur={},locks={},on={};
 FIELDS.forEach(([k])=>{on[k]=store.get('ev_on_'+k,'1')==='1';locks[k]=false});
 
