@@ -1,16 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<defs>
-<radialGradient id="bg" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset=".14" stop-color="#ffc4e6"/><stop offset=".5" stop-color="#ff58b8"/><stop offset=".85" stop-color="#e3309c"/><stop offset="1" stop-color="#a8136f"/></radialGradient>
-<linearGradient id="die" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#eef2fa"/><stop offset=".55" stop-color="#d3dbee"/><stop offset="1" stop-color="#f6f8fd"/></linearGradient>
-<radialGradient id="pip" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#bfefff"/><stop offset=".45" stop-color="#35b6f2"/><stop offset="1" stop-color="#0b6fb3"/></radialGradient>
-</defs>
-<circle cx="32" cy="32" r="31" fill="url(#bg)"/>
-<ellipse cx="25" cy="13" rx="15" ry="7" fill="#fff" opacity=".45"/>
-<g transform="rotate(-12 32 34)">
-<rect x="16" y="18" width="32" height="32" rx="8" fill="#a8136f" opacity=".25" transform="translate(1.5 2.5)"/>
-<rect x="16" y="18" width="32" height="32" rx="8" fill="url(#die)" stroke="#fff" stroke-width="1.5"/>
-<circle cx="24.5" cy="26.5" r="3.6" fill="url(#pip)"/><circle cx="39.5" cy="26.5" r="3.6" fill="url(#pip)"/>
-<circle cx="32" cy="34" r="3.6" fill="url(#pip)"/>
-<circle cx="24.5" cy="41.5" r="3.6" fill="url(#pip)"/><circle cx="39.5" cy="41.5" r="3.6" fill="url(#pip)"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#eaf0fa"/><stop offset=".55" stop-color="#cfd8ec"/><stop offset="1" stop-color="#f7f9fd"/></linearGradient><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3e0"/><stop offset=".5" stop-color="#ff58b8"/><stop offset="1" stop-color="#e3309c"/></linearGradient></defs>
+<rect x="2" y="2" width="60" height="60" rx="16" fill="url(#c)" stroke="#b9c4dc" stroke-width="1.5"/>
+<path d="M32 50 C14 38 12 26 20 20 C25 16 30 18 32 23 C34 18 39 16 44 20 C52 26 50 38 32 50Z" fill="url(#p)"/><ellipse cx="24" cy="25" rx="4" ry="2.5" fill="#fff" opacity=".6" transform="rotate(-30 24 25)"/></svg>

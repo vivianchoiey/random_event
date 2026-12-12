@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         랜덤 데이트 발생기 (제타)
 // @namespace    https://randomevent.vercel.app/
-// @version      1.2.1
+// @version      1.2.2
 // @description  제타 채팅방에 작은 주사위 버튼을 띄워 랜덤 데이트 발생기를 열고, ▶ START로 입력칸에 바로 넣어요
 // @match        https://zeta-ai.io/*
 // @match        https://www.zeta-ai.io/*
@@ -47,8 +47,8 @@
   @media (max-width:640px){.pane{left:0!important;right:0!important;top:auto!important;bottom:0;width:auto!important;height:var(--shh,58vh)!important;max-width:none}.grip{display:none}}
   
   /* 새 테마: Y2K 크롬 */
-  .fab{width:34px;height:34px;border-radius:50%;opacity:.92;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#ff9ad6 32%,#e3309c 75%,#a8136f 100%)!important;box-shadow:0 3px 8px rgba(200,40,140,.4)!important}
-  .fab svg{width:20px!important;height:20px!important;shape-rendering:auto!important;filter:drop-shadow(0 1px 1px rgba(120,0,70,.45))}
+  .fab{width:34px;height:34px;border-radius:10px;opacity:.95;background:linear-gradient(180deg,#ffffff 0%,#eaf0fa 45%,#cfd8ec 55%,#f7f9fd 100%)!important;border:1.5px solid #b9c4dc!important;box-shadow:0 3px 10px rgba(40,60,130,.3)!important}
+  .fab svg{width:22px!important;height:22px!important;shape-rendering:auto!important}
   .pane{border-radius:20px;border:3px solid transparent;background:linear-gradient(180deg,#f8fbff,#eef3fb) padding-box,linear-gradient(180deg,#ffffff 0%,#e9eef8 38%,#c4cee3 52%,#edf1f9 74%,#ffffff 100%) border-box!important;box-shadow:0 14px 40px rgba(40,60,130,.3),0 0 0 1px rgba(150,165,200,.6)!important;overflow:hidden}
   .bar{background:linear-gradient(180deg,#fdfeff,#e4eaf7)!important;color:#1b2a5a!important;font:800 14px/1 Pretendard,system-ui,sans-serif!important;border-bottom:2px solid #c8d2e8;padding:9px 8px 9px 10px!important}
   .bar::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#86dfff 30%,#1aa3e8 72%,#0b6fb3 100%);box-shadow:0 1px 4px rgba(20,120,200,.4)}
@@ -58,7 +58,7 @@
   .bar button:hover,.bar .sz button:hover{color:#e3309c!important}
   .grip{background:repeating-linear-gradient(45deg,#9fb0d4 0 2px,transparent 2px 5px)!important}
 </style>
-  <button class="fab" title="랜덤 데이트 발생기" aria-label="랜덤 데이트 발생기 열기"><svg viewBox="0 0 32 32"><defs><linearGradient id="dd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#eef2fa"/><stop offset=".56" stop-color="#d3dbee"/><stop offset="1" stop-color="#f6f8fd"/></linearGradient></defs><g transform="rotate(-12 16 16)"><rect x="3" y="3" width="26" height="26" rx="7" fill="url(#dd)" stroke="#fff" stroke-width="1.2"/><g fill="#1a9ee6"><circle cx="9.5" cy="9.5" r="2.9"/><circle cx="22.5" cy="9.5" r="2.9"/><circle cx="16" cy="16" r="2.9"/><circle cx="9.5" cy="22.5" r="2.9"/><circle cx="22.5" cy="22.5" r="2.9"/></g></g></svg></button>
+  <button class="fab" title="랜덤 데이트 발생기" aria-label="랜덤 데이트 발생기 열기"><svg viewBox="0 0 64 64"><defs><linearGradient id="hp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3e0"/><stop offset=".5" stop-color="#ff58b8"/><stop offset="1" stop-color="#e3309c"/></linearGradient></defs><path d="M32 54 C10 40 7 24 17 16 C24 11 30 14 32 20 C34 14 40 11 47 16 C57 24 54 40 32 54Z" fill="url(#hp)"/><ellipse cx="22" cy="23" rx="5" ry="3" fill="#fff" opacity=".6" transform="rotate(-30 22 23)"/></svg></button>
   <div class="pane" hidden><div class="bar"><b>▶ 랜덤 데이트 발생기</b><span class="sz"><button class="sm" title="창 작게" aria-label="창 작게">－</button><button class="lg" title="창 크게" aria-label="창 크게">＋</button></span><button class="x" title="닫기" aria-label="닫기">×</button></div><div class="body"></div><div class="grip" title="끌어서 크기 조절"></div><div class="grip gr" title="끌어서 크기 조절"></div></div>
   <div class="toast"></div>`;
   (document.body || document.documentElement).appendChild(host);
