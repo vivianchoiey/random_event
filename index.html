@@ -167,6 +167,22 @@ body.fold .setbtn span{color:var(--sub);overflow:hidden;text-overflow:ellipsis;w
 .relrow>span{font-size:calc(var(--fs) - 1px);color:var(--ink);white-space:nowrap}
 #relSel{font:inherit;font-size:var(--fs);padding:4px 8px;border:none;background:#fff;color:var(--ink);box-shadow:0 -2px 0 0 var(--ink),0 2px 0 0 var(--ink),-2px 0 0 0 var(--ink),2px 0 0 0 var(--ink);cursor:pointer}
 .relrow .relq{font-size:calc(var(--fs) - 1px);color:var(--ink)}
+
+/* 덜 번잡하게 2: 줄마다 체크칸 숨기고 항목 이름을 눌러 빼기, 종류 탭은 가벼운 밑줄 탭으로 */
+#rows .row>input[type=checkbox]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+#rows .row{grid-template-columns:var(--labw) 1fr auto;position:relative}
+#rows .lab{cursor:pointer}
+#rows .row.off .lab{text-decoration:line-through}
+#catTabs{gap:2px!important;margin-bottom:10px}
+#catTabs .tab{background:none!important;box-shadow:none!important;padding:4px 8px!important;color:var(--sub);border-bottom:3px solid transparent}
+#catTabs .tab.on{color:var(--ink)!important;border-bottom-color:var(--acc);font-weight:700}
+#catTabs .tab.on::before{content:none!important}
+@media (max-width:480px){
+ #rows .row{grid-template-columns:52px 1fr auto!important}
+ #rows .row .lab{grid-column:1!important}
+ #rows .row .val{grid-column:2!important}
+ #rows .row .btns{grid-column:3!important}
+}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -225,7 +241,7 @@ body.fold .setbtn span{color:var(--sub);overflow:hidden;text-overflow:ellipsis;w
       <button class="tab" data-cat="all">전부 섞기</button>
     </div>
     <div class="opts" id="regionRow"><span>지역</span><select id="region" aria-label="지역"></select><span class="rhint" id="regionHint"></span></div>
-    <p class="hint">체크 풀면 빠지고 · 자물쇠는 그대로 두기 · 주사위는 그 줄만 다시</p>
+    <p class="hint">항목 이름을 누르면 빼기 · 자물쇠는 그대로 두기 · 주사위는 그 줄만 다시</p>
     <div class="card px" id="rows"></div>
     <div class="main">
       <button class="big go" id="rollAll"><span class="dz"></span>전체 랜덤 뽑기</button>
@@ -1387,6 +1403,9 @@ if(!document.body.classList.contains('embed')){
   $('#setBtn').onclick=()=>{document.body.classList.toggle('setopen');$('#setBtn').firstChild.textContent=document.body.classList.contains('setopen')?'⚙ 설정 접기':'⚙ 설정'};
   document.addEventListener('click',()=>setTimeout(pcSum,0));document.addEventListener('input',()=>setTimeout(pcSum,0));document.addEventListener('change',()=>setTimeout(pcSum,0));pcSum();
 }
+
+/* 항목 이름을 누르면 그 줄 빼기/넣기 */
+document.getElementById('rows').addEventListener('click',e=>{const l=e.target.closest('.lab');if(!l)return;const cb=l.parentElement.querySelector('input[type=checkbox]');if(cb){cb.checked=!cb.checked;cb.dispatchEvent(new Event('change'))}});
 </script>
 </body>
 </html>
