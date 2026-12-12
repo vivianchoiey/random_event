@@ -1,17 +1,24 @@
 // ==UserScript==
 // @name         랜덤 데이트 발생기 (제타)
 // @namespace    https://randomevent.vercel.app/
-// @version      1.2.2
+// @version      1.2.3
 // @description  제타 채팅방에 작은 주사위 버튼을 띄워 랜덤 데이트 발생기를 열고, ▶ START로 입력칸에 바로 넣어요
 // @match        https://zeta-ai.io/*
 // @match        https://www.zeta-ai.io/*
 // @match        https://*.zeta-ai.io/*
+// @match        https://frame.pingpong.ai/*
 // @run-at       document-idle
 // @grant        none
 // @updateURL    https://randomevent.vercel.app/zeta-dice.user.js
 // @downloadURL  https://randomevent.vercel.app/zeta-dice.user.js
 // @icon         https://randomevent.vercel.app/icon-180.png
 // ==/UserScript==
+/* 랜덤 데이트 발생기 (제타 주사위 버튼) — 원본: github.com/vivianchoiey/random_event zeta-dice.js
+   마스터 로더용: 채팅 입력칸이 있는 곳(대화 프레임 frame.pingpong.ai)에서만 버튼을 띄움.
+   바깥 페이지에서는 대화 프레임이 없고 입력칸이 바로 있을 때(예전 구조)만 띄움. */
+(function(){
+  var TA='textarea[name="message"],textarea[testid="chat-message-input"],[data-sentry-component="ChatInput"] textarea';
+  function run(){
 /* 랜덤 데이트 발생기 · 제타용 작은 버튼 (북마클릿·유저스크립트 공용) */
 (() => {
   if (window.__RDE__) { window.__RDE__.toggle(); return; }
@@ -160,4 +167,13 @@
   });
 
   window.__RDE__ = { toggle, open, close };
+})();
+  }
+  if(location.hostname==='frame.pingpong.ai'){run();return;}
+  var n=0,t=setInterval(function(){
+    n++;
+    if(document.querySelector('iframe[src*="frame.pingpong.ai"]:not([src*="warm.html"])')){clearInterval(t);return;}
+    if(document.querySelector(TA)){clearInterval(t);run();return;}
+    if(n>60)clearInterval(t);
+  },1000);
 })();
