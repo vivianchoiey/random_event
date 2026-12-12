@@ -144,12 +144,24 @@ body.embed:not(.setopen) #courseMode #lenRow,body.embed:not(.setopen) #courseMod
 #courseMode .opts{row-gap:8px;column-gap:14px;margin:0 6px 10px}
 @media (max-width:480px){
  .slot{grid-template-columns:52px 1fr auto;gap:8px;padding:9px 12px}
- .row{grid-template-columns:18px max-content 1fr auto;align-items:center;gap:8px}
- .row .lab{grid-column:2;grid-row:1;min-width:76px;text-align:center}
+ .row{grid-template-columns:18px 52px 1fr auto;align-items:center;gap:8px}
+ .row .lab{grid-column:2;grid-row:1;justify-self:start;white-space:normal;word-break:keep-all;line-height:1.4;text-align:center}
  .row .val{grid-column:3;grid-row:1}
  .row .btns{grid-column:4;grid-row:1}
  .ib.wide{width:28px!important;height:26px}
 }
+
+/* 지금 뭐가 땡겨? 눈에 띄게 */
+.moodbox{background:#fff0f4!important}
+.moodbox h2{color:var(--acc)!important;font-size:calc(var(--fs) + 4px)!important;margin-bottom:2px!important}
+.moodbox .msub{margin:0 0 10px;font-size:calc(var(--fs) - 1px);color:var(--sub)}
+#moodTabs .tab{background:#fff}
+#moodTabs .tab.on{background:var(--acc);color:#fff}
+/* PC도 설정(이름·시대·형편)은 접어두기 */
+body.fold:not(.setopen) .set,body.fold:not(.setopen) #courseMode .opts{display:none!important}
+body.fold:not(.setopen) #courseMode #lenRow,body.fold:not(.setopen) #courseMode #destRow:not([style*="none"]){display:flex!important}
+body.fold .setbtn{display:flex;width:calc(100% - 8px);margin:0 4px 16px;justify-content:space-between;gap:8px;text-align:left}
+body.fold .setbtn span{color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -166,7 +178,7 @@ body.embed:not(.setopen) #courseMode #lenRow,body.embed:not(.setopen) #courseMod
     <a class="tab zt zhelp" href="install.html" target="_blank" rel="noopener">설치 방법?</a>
   </div>
   <button class="tab setbtn" id="setBtn" type="button">⚙ 설정<span id="setSum"></span></button>
-  <div class="moodbox px" id="moodBox"><h2>지금 뭐가 땡겨?</h2><div class="tabs seg" id="moodTabs"></div></div>
+  <div class="moodbox px" id="moodBox"><h2>지금 뭐가 땡겨?</h2><p class="msub">고르면 사건·변수·감정까지 그 분위기로만 나와요</p><div class="tabs seg" id="moodTabs"></div></div>
   <div class="tabs" id="modeTabs">
     <button class="tab on" data-mode="event">사건 뽑기</button>
     <button class="tab" data-mode="course">코스 뽑기</button>
@@ -815,7 +827,7 @@ const CLS_LABEL={m:['재벌 총수 일가','부유층','보통','서민','노장
 function baseOK(it){return eraOK(it)&&clsOK(it)}
 /* ---------- 지금 뭐가 땡겨? (분위기) ----------
    sw 설레고 싶어 · sk 진도 나가고 싶어 · fi 싸우고 싶어 · je 질투 유발 · mu 화해하고 싶어 · da 그냥 일상 · bg 큰 사건 */
-const MOODS=[['any','아무거나'],['sw','설레고 싶어'],['sk','진도 나가고 싶어'],['fi','싸우고 싶어'],['je','질투 유발'],['mu','화해하고 싶어'],['da','그냥 일상'],['bg','큰 사건 터뜨리기']];
+const MOODS=[['any','🎲 아무거나'],['sw','💗 설레고 싶어'],['sk','🔥 진도 나가고 싶어'],['fi','⚡ 싸우고 싶어'],['je','😤 질투 유발'],['mu','🤝 화해하고 싶어'],['da','☕ 그냥 일상'],['bg','💥 큰 사건 터뜨리기']];
 // 같이 나와도 어색하지 않은 분위기
 const MOOD_OK={sw:['sw','sk','da'],sk:['sk','sw'],fi:['fi','je'],je:['je','fi'],mu:['mu','sw'],da:['da','sw'],bg:['bg','fi']};
 const MOOD_KW={
@@ -1292,11 +1304,18 @@ if(PARENT||/embed=1/.test(location.search)){
   
   if(PARENT)PARENT.postMessage({src:'rde',type:'ready'},'*');
 }
-(function(){const box=$('#moodTabs');MOODS.forEach(([k,l])=>{const b=document.createElement('button');b.className='tab'+(k===mood?' on':'');b.dataset.v=k;b.textContent=l;
+document.body.classList.add('fold');(function(){const box=$('#moodTabs');MOODS.forEach(([k,l])=>{const b=document.createElement('button');b.className='tab'+(k===mood?' on':'');b.dataset.v=k;b.textContent=l;
   b.onclick=()=>{mood=k;store.set('ev_mood',mood);setSeg('#moodTabs',mood);['event','twist','point','prop'].forEach(f=>{if(!locks[f])roll(f)});fixChain();renderEv();rollCourse()};box.appendChild(b)})})();
 fillRegion();
 $('#region').onchange=e=>{region=e.target.value;store.set('ev_region',region);syncRegion();['place','event'].forEach(k=>{if(!locks[k])roll(k)});fixChain('place');renderEv()};
 FIELDS.forEach(([k])=>roll(k));fixChain();renderEv();syncCourseUI();rollCourse();
+
+/* PC에서도 설정 접기 */
+if(!document.body.classList.contains('embed')){
+  const pcSum=()=>{try{const e={m:'현대',n:'90년대',g:'경성',j:'조선',f:'로판',s:'센티넬버스',w:'무협',p:'페르녹스'}[era]+(era==='p'?(ph==='ea'?'(초기)':'')+(pmode==='war'?'·전투':''):'');const c=era==='p'?'':CLS_LABEL[era][CLS_KEYS.indexOf(cls)];const nm=names();const rg=regionOK()&&region?' / '+region:'';$('#setSum').textContent=`${nm.M}·${nm.F} / ${e} / ${c}${rg}`}catch(_){}};
+  $('#setBtn').onclick=()=>{document.body.classList.toggle('setopen');$('#setBtn').firstChild.textContent=document.body.classList.contains('setopen')?'⚙ 설정 접기':'⚙ 설정'};
+  document.addEventListener('click',()=>setTimeout(pcSum,0));document.addEventListener('input',()=>setTimeout(pcSum,0));document.addEventListener('change',()=>setTimeout(pcSum,0));pcSum();
+}
 </script>
 </body>
 </html>
