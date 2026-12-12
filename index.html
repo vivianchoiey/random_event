@@ -183,6 +183,11 @@ body.fold .setbtn span{color:var(--sub);overflow:hidden;text-overflow:ellipsis;w
  #rows .row .val{grid-column:2!important}
  #rows .row .btns{grid-column:3!important}
 }
+
+/* 사건·코스 뽑기: 화면 폭 반반 토글 */
+#modeTabs{display:grid!important;grid-template-columns:1fr 1fr;gap:0!important;margin:0 4px 14px!important;box-shadow:0 -2px 0 0 var(--ink),0 2px 0 0 var(--ink),-2px 0 0 0 var(--ink),2px 0 0 0 var(--ink);background:#fff}
+#modeTabs .tab{box-shadow:none!important;padding:8px 0!important;text-align:center;background:#fff}
+#modeTabs .tab.on{background:var(--acc)!important;color:#fff!important}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
