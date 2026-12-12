@@ -165,9 +165,8 @@ body.fold .setbtn span{color:var(--sub);overflow:hidden;text-overflow:ellipsis;w
 
 .relrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding-bottom:10px;border-bottom:2px dashed #f3c6d3}
 .relrow>span{font-size:calc(var(--fs) - 1px);color:var(--ink);white-space:nowrap}
-#relTabs{gap:5px;margin:0}
-#relTabs .tab{padding:3px 8px;font-size:calc(var(--fs) - 2px);background:#fff}
-#relTabs .tab.on{background:var(--ink);color:#fff}
+#relSel{font:inherit;font-size:var(--fs);padding:4px 8px;border:none;background:#fff;color:var(--ink);box-shadow:0 -2px 0 0 var(--ink),0 2px 0 0 var(--ink),-2px 0 0 0 var(--ink),2px 0 0 0 var(--ink);cursor:pointer}
+.relrow .relq{font-size:calc(var(--fs) - 1px);color:var(--ink)}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -184,7 +183,7 @@ body.fold .setbtn span{color:var(--sub);overflow:hidden;text-overflow:ellipsis;w
     <a class="tab zt zhelp" href="install.html" target="_blank" rel="noopener">설치 방법?</a>
   </div>
   <button class="tab setbtn" id="setBtn" type="button">⚙ 설정<span id="setSum"></span></button>
-  <div class="moodbox px" id="moodBox"><h2>지금 뭐가 땡겨?</h2><p class="msub">고르면 사건·변수·감정까지 그 분위기로만 나와요</p><div class="relrow"><span>둘이 지금</span><div class="tabs seg" id="relTabs"></div></div><div class="tabs seg" id="moodTabs"></div></div>
+  <div class="moodbox px" id="moodBox"><h2>지금 뭐가 땡겨?</h2><p class="msub">고르면 사건·변수·감정까지 그 분위기로만 나와요</p><div class="relrow"><span>둘이 지금</span><select id="relSel" aria-label="둘이 지금 어떤 사이"></select><span class="relq">사이</span></div><div class="tabs seg" id="moodTabs"></div></div>
   <div class="tabs" id="modeTabs">
     <button class="tab on" data-mode="event">사건 뽑기</button>
     <button class="tab" data-mode="course">코스 뽑기</button>
@@ -875,11 +874,15 @@ for(const m in MX.event)MX.event[m].forEach(t=>['date','daily','home','trip'].fo
 for(const m in MX.twist)MX.twist[m].forEach(t=>D.twist.push({t,tags:new Set(),need:[],gen:true,mood:new Set([m])}));
 for(const m in MX.point)MX.point[m].forEach(t=>D.point.push({t,tags:new Set(),need:[],gen:true,mood:new Set([m])}));
 // ---------- 둘이 지금 어떤 사이? (관계 단계) ----------
-const RELS=[['any','상관없음'],['sseom','썸'],['crush','짝사랑'],['new','막 사귐'],['long','오래된 연인'],['wed','부부·동거'],['ex','전 연인']];
+const RELS=[['any','상관없음'],['meet','첫 만남'],['friend','친구'],['hate','혐관'],['sseom','썸'],['crush','짝사랑'],['new','막 사귐'],['long','오래된 연인'],['wed','부부·동거'],['deal','계약·정략'],['ex','전 연인']];
 // 문장 속 표현으로 어느 단계에 맞는지 가림 — C:아직 안 사귐 · F:처음 해보는 것 · E:이미 사귀는 사이 · M:부부로 오해받음
 const REL_FEAT={C:/고백 직전|무슨 사이|연인으로 착각|속마음을 처음으로/,F:/처음으로 .{0,12}(이름|손을 잡|편지)|처음 같이 술|첫 춤|첫 데이트|번호를 처음|처음으로 같은 방|같은 방에서 잠들 준비|처음 보는 좁은 집/,E:/기념일|커플링|커플 향수|커플 키링|커플 프로필|반지를 .{0,6}끼워/,M:/신혼부부냐|부부로 착각/};
-const REL_ALLOW={sseom:'CFM',crush:'CFM',new:'FEM',long:'EM',wed:'E',ex:'M'};
+const REL_ALLOW={meet:'FM',friend:'CFM',hate:'CFM',sseom:'CFM',crush:'CFM',new:'FEM',long:'EM',wed:'E',deal:'CFEM',ex:'M'};
 const RX={event:{
+ meet:["{A:이} {B}의 이름을 아직 몰라서 뭐라고 불러야 할지 망설인다","처음 만난 자리라 둘 사이에 어색한 침묵이 흐른다","{A:이} 첫인상과 전혀 다른 {B}의 모습을 본다","서로 연락처를 물어볼 타이밍을 재고 있다","공통점을 하나 발견해서 대화가 갑자기 풀린다"],
+ friend:["{A:이} 오랜 친구인 {B:을} 갑자기 이성으로 의식하기 시작한다","주변에서 둘은 왜 안 사귀냐고 놀린다","{A:이} 친구라는 핑계로 {B}의 연애에 참견한다","어릴 때 얘기가 나와서 서로 흑역사를 폭로한다","친구 사이에 하기엔 애매한 스킨십이 일어난다"],
+ hate:["하필 둘이 같은 조로 묶여서 하루 종일 같이 움직여야 한다","{A:이} 사사건건 {B}에게 시비를 건다","싸우다가 둘 다 같은 걸 좋아한다는 걸 알게 된다","{A:이} 곤란해진 {B:을} 마지못해 도와준다","둘이 말다툼하는 걸 본 사람이 둘이 사귀는 줄 안다"],
+ deal:["남들 앞에서 연인인 척하느라 스킨십을 해야 한다","계약에 없던 상황이 생겨서 둘이 규칙을 다시 정한다","가족 앞에서 사이좋은 척 연기를 해야 한다","{A:이} 계약 관계라는 걸 잊고 진심으로 {B:을} 챙긴다","계약 기간이 얼마 안 남았다는 게 떠오른다"],
  sseom:["친구들이 둘을 대놓고 엮으려고 한다","누가 둘에게 무슨 사이냐고 묻는데 둘 다 대답을 못 한다","{A:이} 아직 사귀는 것도 아닌데 질투가 나서 스스로 당황한다","{A:이} 오늘 고백할까 말까 계속 타이밍을 재고 있다","헤어질 때 다음 약속을 누가 먼저 잡을지 서로 눈치를 본다"],
  crush:["{A:이} 좋아하는 티를 안 내려고 애쓰다가 자꾸 들킬 뻔한다","{B:이} 다른 사람 얘기를 꺼내자 {A:이} 표정을 숨긴다","{A:이} {B}에게 줄 선물을 사 놓고 건넬 핑계를 찾는다","{B:이} 아무렇지 않게 {A}의 손을 잡아서 {A}만 혼자 굳는다","{A:이} {B}의 연애 상담을 들어주게 된다"],
  new:["아직 서로 부르는 호칭이 어색해서 자꾸 말끝을 흐린다","사귀고 나서 처음으로 둘이 같이 사진을 찍는다","{A:이} 친구에게 {B:을} 애인이라고 처음 소개한다","{A:이} {B}의 잠버릇이나 식성을 아직 몰라서 놀란다","사귄 지 며칠 됐는지 둘이 서로 다르게 세고 있었다"],
@@ -887,6 +890,10 @@ const RX={event:{
  wed:["장 보러 가서 생활비 얘기로 티격태격한다","{A:이} 결혼반지를 집에 두고 나온 게 들킨다","양가 어른에게서 갑자기 연락이 온다","같이 사는 집 대청소 날이다","결혼기념일이 코앞인데 아무것도 준비를 안 했다"],
  ex:["예전에 둘이 같이 왔던 곳이라 그때 기억이 떠오른다","{A:이} 헤어진 진짜 이유를 아직 말하지 못했다","{A:이} 그때 받은 선물을 아직 갖고 있다는 게 드러난다","둘을 아는 사람이 아직 사귀는 줄 알고 안부를 묻는다","헤어지고 나서 처음으로 단둘이 밥을 먹는다"]},
 twist:{
+ meet:["{B:이} {A:을} 다른 사람으로 착각하고 말을 건다","알고 보니 둘이 같은 동네에 산다"],
+ friend:["{B:이} 소개팅에 나간다는 소식이 {A}에게 들려온다","{A}의 휴대폰에 {B}의 이름이 장난스러운 별명으로 저장돼 있다"],
+ hate:["{B:이} 처음으로 {A}에게 고맙다고 말한다","{A:이} 미워하던 {B}의 의외로 다정한 모습을 목격한다"],
+ deal:["누군가 둘이 진짜 연인이 아니라는 걸 눈치챈다","{B:이} '이것도 계약에 있었나?' 하고 묻는다"],
  sseom:["{B:이} 지나가듯 '우리 이러다 사귀겠다'고 말한다","{A}의 휴대폰에 {B}의 이름이 하트와 함께 저장된 게 보인다"],
  crush:["{B:이} 갑자기 좋아하는 사람 있냐고 묻는다","{A}의 친구가 눈치 없이 {A}의 마음을 들킬 만한 말을 한다"],
  new:["{A}의 친구가 둘이 사귀는 걸 처음 알고 호들갑을 떤다","{A:이} 사귀기 전엔 몰랐던 의외의 모습을 보여준다"],
@@ -894,6 +901,10 @@ twist:{
  wed:["택배 기사가 둘을 부부라고 부르며 물건을 건넨다","{A:이} 연애하던 때 얘기를 꺼내며 그때가 좋았다고 장난친다"],
  ex:["{A}의 휴대폰 사진첩에 둘이 찍은 사진이 아직 남아 있다","{A:이} 예전 버릇대로 {B}의 음식을 덜어준다"]},
 point:{
+ meet:["호기심 — {A:이} 처음 본 {B}에게 자꾸 눈길이 간다"],
+ friend:["혼란 — {A:이} 친구로만 보던 {B:이} 갑자기 다르게 보인다"],
+ hate:["짜증 — {A:이} {B:이} 신경 쓰이는 게 싫어서 더 퉁명스럽게 군다"],
+ deal:["헷갈림 — {A:이} 어디까지가 연기인지 헷갈리기 시작한다"],
  sseom:["애매함 — 둘 다 선을 넘을 듯 말 듯 한 발짝 앞에서 멈춘다"],
  crush:["애틋함 — {A:이} 혼자 좋아하는 마음을 들킬까 봐 조심스럽다"],
  new:["들뜸 — 사귄다는 게 아직 실감 나지 않아 둘 다 자꾸 웃는다"],
@@ -1343,7 +1354,7 @@ if(PARENT||/embed=1/.test(location.search)){
   
   if(PARENT)PARENT.postMessage({src:'rde',type:'ready'},'*');
 }
-document.body.classList.add('fold');(function(){const rb=$('#relTabs');RELS.forEach(([k,l])=>{const b=document.createElement('button');b.className='tab'+(k===rel?' on':'');b.dataset.v=k;b.textContent=l;b.onclick=()=>{rel=k;store.set('ev_rel',k);rb.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));try{if(!$('#courseMode').classList.contains('hide'))rollCourse();else rollAll()}catch(e){}};rb.appendChild(b)})})();(function(){const box=$('#moodTabs');MOODS.forEach(([k,l])=>{const b=document.createElement('button');b.className='tab'+(k===mood?' on':'');b.dataset.v=k;b.textContent=l;
+document.body.classList.add('fold');(function(){const sel=$('#relSel');RELS.forEach(([k,l])=>{const o=document.createElement('option');o.value=k;o.textContent=k==='any'?'상관없음':l;sel.appendChild(o)});sel.value=rel;sel.onchange=()=>{rel=sel.value;store.set('ev_rel',rel);try{if(!$('#courseMode').classList.contains('hide'))rollCourse();else rollAll()}catch(e){}}})();(function(){const box=$('#moodTabs');MOODS.forEach(([k,l])=>{const b=document.createElement('button');b.className='tab'+(k===mood?' on':'');b.dataset.v=k;b.textContent=l;
   b.onclick=()=>{mood=k;store.set('ev_mood',mood);setSeg('#moodTabs',mood);['event','twist','point','prop'].forEach(f=>{if(!locks[f])roll(f)});fixChain();renderEv();rollCourse()};box.appendChild(b)})})();
 fillRegion();
 $('#region').onchange=e=>{region=e.target.value;store.set('ev_region',region);syncRegion();['place','event'].forEach(k=>{if(!locks[k])roll(k)});fixChain('place');renderEv()};
