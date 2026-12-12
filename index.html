@@ -162,6 +162,12 @@ body.fold:not(.setopen) .set,body.fold:not(.setopen) #courseMode .opts{display:n
 body.fold:not(.setopen) #courseMode #lenRow,body.fold:not(.setopen) #courseMode #destRow:not([style*="none"]){display:flex!important}
 body.fold .setbtn{display:flex;width:calc(100% - 8px);margin:0 4px 16px;justify-content:space-between;gap:8px;text-align:left}
 body.fold .setbtn span{color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.relrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding-bottom:10px;border-bottom:2px dashed #f3c6d3}
+.relrow>span{font-size:calc(var(--fs) - 1px);color:var(--ink);white-space:nowrap}
+#relTabs{gap:5px;margin:0}
+#relTabs .tab{padding:3px 8px;font-size:calc(var(--fs) - 2px);background:#fff}
+#relTabs .tab.on{background:var(--ink);color:#fff}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -178,7 +184,7 @@ body.fold .setbtn span{color:var(--sub);overflow:hidden;text-overflow:ellipsis;w
     <a class="tab zt zhelp" href="install.html" target="_blank" rel="noopener">설치 방법?</a>
   </div>
   <button class="tab setbtn" id="setBtn" type="button">⚙ 설정<span id="setSum"></span></button>
-  <div class="moodbox px" id="moodBox"><h2>지금 뭐가 땡겨?</h2><p class="msub">고르면 사건·변수·감정까지 그 분위기로만 나와요</p><div class="tabs seg" id="moodTabs"></div></div>
+  <div class="moodbox px" id="moodBox"><h2>지금 뭐가 땡겨?</h2><p class="msub">고르면 사건·변수·감정까지 그 분위기로만 나와요</p><div class="relrow"><span>둘이 지금</span><div class="tabs seg" id="relTabs"></div></div><div class="tabs seg" id="moodTabs"></div></div>
   <div class="tabs" id="modeTabs">
     <button class="tab on" data-mode="event">사건 뽑기</button>
     <button class="tab" data-mode="course">코스 뽑기</button>
@@ -532,7 +538,7 @@ m:{slots:["meal1","act","rest","meal2","night"],
  act:["실내 클라이밍장에서 볼더링","명동 실내 사격장에서 실탄 사격 체험","양궁 카페에서 활쏘기 내기@c","롤러스케이트장","배팅센터에서 홈런 내기@c","물레 도자기 원데이 클래스","가죽 공방에서 커플 키링 만들기","칵테일 원데이 클래스","쿠킹 클래스에서 생파스타 만들기","플라워 클래스에서 꽃다발 만들어 바꾸기","타로·사주 카페에서 궁합 보기@c","흑백 사진관에서 커플 프로필 촬영","인생네컷 부스 다섯 군데 도장깨기@c","다이소 만 원으로 서로 선물 사주기@c","중고서점에서 서로 책 한 권씩 골라주기@c","아무 버스나 타고 종점까지 가보기@c","지하철 노선도에 다트 던져서 나온 역 가보기@c,w","실내 낚시카페@c","서바이벌 게임장","플라네타리움에서 별자리 보기","코엑스 아쿠아리움","한강버스 타고 한강 건너기","레고 카페에서 같이 조립하기@c","만화카페 커플석@c","VR 게임장@c","볼링장 내기 한 판@c","고양이 카페@c","방송국 예능 공개방송 방청","찜질방에서 계란이랑 식혜@c","원데이 향초 공방에서 서로 향 골라주기","한남동 편집숍","백화점 명품관 쇼핑@r","리움미술관 관람","국립현대미술관 관람","더현대서울 쇼핑","성수동 팝업스토어 투어@w","공방에서 커플링 만들기","공방에서 커플 향수 만들기","커플 스파 & 마사지@r","아이맥스 영화","코엑스 별마당 도서관","서울숲 산책@w","반포 한강공원 피크닉@w","놀이공원@w","남산 케이블카","북촌 한옥 스냅 촬영 (작가 미리 섭외)@w","경복궁 한복 데이트@w","예술의전당 클래식 공연@r","야구장 직관@w","방탈출 카페","보드게임 카페@c","동네 영화관 조조할인@c","코인노래방@c","오락실 인형뽑기@c","한강 요트 투어@r"],
  rest:["삼청동 한옥 찻집","한남동 디저트 카페","성수동 대형 카페","연희동 디저트 카페","호텔 라운지 애프터눈티@r","편의점 앞 파라솔@c","프랜차이즈 카페@c"],
  meal2:["청담동 프렌치 레스토랑@r","한남동 한우 오마카세@r","압구정 이탈리안 레스토랑","이태원 스테이크하우스","호텔 중식당 (룸 예약)@r","을지로 노포 갈비집","성수동 와인 비스트로","고층 레스토랑 창가석@r","동네 삼겹살집@c","시장 순대국밥집@c"],
- night:["심야 오락실 펌프 대결@c","노량진 수산시장 새벽 경매 구경하고 회 먹기@c","24시 찜질방@c","코인 세탁방에서 빨래 기다리며 수다@c","자동차 극장@r","한강 야간 따릉이 라이딩@c,w","궁궐 야간 개장 관람@w","심야 볼링장@c","새벽 남산 둘레길 걷기@w","성수동 루프탑 바","이태원 재즈바","연남동 LP바","청담동 위스키 바@r","한남동 와인바","남산 야경 드라이브@r","한강 야경 산책@w","을지로 노가리 골목@c","포장마차@c","한강 편의점 라면@c"],
+ night:["심야 오락실 펌프 대결@c","노량진 수산시장 새벽 경매 구경하고 회 먹기@c","코인 세탁방에서 빨래 기다리며 수다@c","자동차 극장@r","한강 야간 따릉이 라이딩@c,w","궁궐 야간 개장 관람@w","심야 볼링장@c","새벽 남산 둘레길 걷기@w","성수동 루프탑 바","이태원 재즈바","연남동 LP바","청담동 위스키 바@r","한남동 와인바","남산 야경 드라이브@r","한강 야경 산책@w","을지로 노가리 골목@c","포장마차@c","한강 편의점 라면@c"],
  stay:["호텔 스위트룸 체크인@r","호텔 체크인","게스트하우스 체크인@c"],end:"귀가"},
 n:{slots:["meal1","act","rest","meal2","night"],
  meal1:["경양식 돈가스집","분식집 떡볶이@c","백화점 식당가@r","호텔 커피숍 샌드위치@r","중국집 짜장면@c"],
@@ -868,6 +874,37 @@ point:{
 for(const m in MX.event)MX.event[m].forEach(t=>['date','daily','home','trip'].forEach(c=>{if(D.cats[c])D.cats[c].event.push({t,tags:new Set(),need:[],cat:c,gen:true,mood:new Set([m])})}));
 for(const m in MX.twist)MX.twist[m].forEach(t=>D.twist.push({t,tags:new Set(),need:[],gen:true,mood:new Set([m])}));
 for(const m in MX.point)MX.point[m].forEach(t=>D.point.push({t,tags:new Set(),need:[],gen:true,mood:new Set([m])}));
+// ---------- 둘이 지금 어떤 사이? (관계 단계) ----------
+const RELS=[['any','상관없음'],['sseom','썸'],['crush','짝사랑'],['new','막 사귐'],['long','오래된 연인'],['wed','부부·동거'],['ex','전 연인']];
+// 문장 속 표현으로 어느 단계에 맞는지 가림 — C:아직 안 사귐 · F:처음 해보는 것 · E:이미 사귀는 사이 · M:부부로 오해받음
+const REL_FEAT={C:/고백 직전|무슨 사이|연인으로 착각|속마음을 처음으로/,F:/처음으로 .{0,12}(이름|손을 잡|편지)|처음 같이 술|첫 춤|첫 데이트|번호를 처음|처음으로 같은 방|같은 방에서 잠들 준비|처음 보는 좁은 집/,E:/기념일|커플링|커플 향수|커플 키링|커플 프로필|반지를 .{0,6}끼워/,M:/신혼부부냐|부부로 착각/};
+const REL_ALLOW={sseom:'CFM',crush:'CFM',new:'FEM',long:'EM',wed:'E',ex:'M'};
+const RX={event:{
+ sseom:["친구들이 둘을 대놓고 엮으려고 한다","누가 둘에게 무슨 사이냐고 묻는데 둘 다 대답을 못 한다","{A:이} 아직 사귀는 것도 아닌데 질투가 나서 스스로 당황한다","{A:이} 오늘 고백할까 말까 계속 타이밍을 재고 있다","헤어질 때 다음 약속을 누가 먼저 잡을지 서로 눈치를 본다"],
+ crush:["{A:이} 좋아하는 티를 안 내려고 애쓰다가 자꾸 들킬 뻔한다","{B:이} 다른 사람 얘기를 꺼내자 {A:이} 표정을 숨긴다","{A:이} {B}에게 줄 선물을 사 놓고 건넬 핑계를 찾는다","{B:이} 아무렇지 않게 {A}의 손을 잡아서 {A}만 혼자 굳는다","{A:이} {B}의 연애 상담을 들어주게 된다"],
+ new:["아직 서로 부르는 호칭이 어색해서 자꾸 말끝을 흐린다","사귀고 나서 처음으로 둘이 같이 사진을 찍는다","{A:이} 친구에게 {B:을} 애인이라고 처음 소개한다","{A:이} {B}의 잠버릇이나 식성을 아직 몰라서 놀란다","사귄 지 며칠 됐는지 둘이 서로 다르게 세고 있었다"],
+ long:["처음 만났던 장소에 오랜만에 다시 와 본다","너무 익숙해져서 설렘이 줄었다는 말이 나온다","{A:이} 몰래 프러포즈를 준비하고 있다","말 안 해도 서로 주문을 대신 해줄 만큼 취향을 안다","오래 만난 만큼 싸우는 패턴까지 똑같이 반복된다"],
+ wed:["장 보러 가서 생활비 얘기로 티격태격한다","{A:이} 결혼반지를 집에 두고 나온 게 들킨다","양가 어른에게서 갑자기 연락이 온다","같이 사는 집 대청소 날이다","결혼기념일이 코앞인데 아무것도 준비를 안 했다"],
+ ex:["예전에 둘이 같이 왔던 곳이라 그때 기억이 떠오른다","{A:이} 헤어진 진짜 이유를 아직 말하지 못했다","{A:이} 그때 받은 선물을 아직 갖고 있다는 게 드러난다","둘을 아는 사람이 아직 사귀는 줄 알고 안부를 묻는다","헤어지고 나서 처음으로 단둘이 밥을 먹는다"]},
+twist:{
+ sseom:["{B:이} 지나가듯 '우리 이러다 사귀겠다'고 말한다","{A}의 휴대폰에 {B}의 이름이 하트와 함께 저장된 게 보인다"],
+ crush:["{B:이} 갑자기 좋아하는 사람 있냐고 묻는다","{A}의 친구가 눈치 없이 {A}의 마음을 들킬 만한 말을 한다"],
+ new:["{A}의 친구가 둘이 사귀는 걸 처음 알고 호들갑을 떤다","{A:이} 사귀기 전엔 몰랐던 의외의 모습을 보여준다"],
+ long:["{A:이} 둘의 첫 데이트 날짜를 정확히 기억하고 있다","주변에서 둘은 언제 결혼하냐고 묻는다"],
+ wed:["택배 기사가 둘을 부부라고 부르며 물건을 건넨다","{A:이} 연애하던 때 얘기를 꺼내며 그때가 좋았다고 장난친다"],
+ ex:["{A}의 휴대폰 사진첩에 둘이 찍은 사진이 아직 남아 있다","{A:이} 예전 버릇대로 {B}의 음식을 덜어준다"]},
+point:{
+ sseom:["애매함 — 둘 다 선을 넘을 듯 말 듯 한 발짝 앞에서 멈춘다"],
+ crush:["애틋함 — {A:이} 혼자 좋아하는 마음을 들킬까 봐 조심스럽다"],
+ new:["들뜸 — 사귄다는 게 아직 실감 나지 않아 둘 다 자꾸 웃는다"],
+ long:["익숙함 — 편하지만 {A:이} 예전 같은 설렘을 다시 느끼고 싶어 한다"],
+ wed:["안정감 — 같이 사는 게 당연해진 만큼 서로에게 기대게 된다"],
+ ex:["미련 — {A:이} 다 정리했다고 말하면서도 {B}에게서 눈을 못 뗀다"]}};
+for(const r in RX.event)RX.event[r].forEach(t=>['date','daily','home','trip'].forEach(c=>{if(D.cats[c])D.cats[c].event.push({t,tags:new Set(),need:[],cat:c,gen:true,relOnly:r})}));
+for(const r in RX.twist)RX.twist[r].forEach(t=>D.twist.push({t,tags:new Set(),need:[],gen:true,relOnly:r}));
+for(const r in RX.point)RX.point[r].forEach(t=>D.point.push({t,tags:new Set(),need:[],gen:true,relOnly:r}));
+let rel=store.get('ev_rel','any');if(!RELS.some(x=>x[0]===rel))rel='any';
+function relOK(it){if(it.relOnly)return it.relOnly===rel;if(rel==='any')return true;if(it.relF===undefined){let f='';for(const k in REL_FEAT)if(REL_FEAT[k].test(it.t))f+=k;it.relF=f}return[...it.relF].every(k=>REL_ALLOW[rel].includes(k))}
 // 기존 문장은 키워드로 분위기 자동 분류
 const tagMood=it=>{if(it.mood)return;const s=new Set();for(const m in MOOD_KW)if(MOOD_KW[m].test(it.t))s.add(m);it.mood=s};
 ['twist','point','prop'].forEach(k=>D[k].forEach(tagMood));
@@ -943,9 +980,9 @@ function valid(k,it){
   if(it.tags.has('norain')&&on.weather&&cur.weather&&cur.weather.it.tags.has('rain'))return false;
   if(k==='event'&&cat==='all'&&on.place&&cur.place&&it.cat!==cur.place.it.cat)return false;
   const t=on.time&&cur.time?cur.time.it:null;
-  if(k==='place')return timeOKforPlace(it,t);
+  if(k==='place')return relOK(it)&&timeOKforPlace(it,t);
   if(k==='time'&&on.place&&cur.place)return timeOKforPlace(cur.place.it,it);
-  if(['event','twist','prop','point'].includes(k)&&!moodOK(it))return false;
+  if(['event','twist','prop','point'].includes(k)&&(!moodOK(it)||!relOK(it)))return false;
   if(['event','twist','prop'].includes(k)){
     // 장소가 꺼져 있으면 장소 조건(!out 등)은 묻지 않음
     const ctx=ctxTags();const need=it.need.filter(n=>on.place||!['in','out','biz','eat'].includes(n));
@@ -959,7 +996,8 @@ function poolOf(k){const all=k==='place'?places():k==='event'?events():D[k];retu
 function roll(k){
   const all=poolOf(k);let list=all.filter(it=>valid(k,it));
   if(!list.length)list=all.filter(baseOK);if(!list.length)list=all;
-  if(mood!=='any'&&['event','twist','point','prop'].includes(k)){const pr=list.filter(it=>it.mood&&it.mood.has(mood)),al=list.filter(it=>it.mood&&it.mood.size);const want=k==='event'?1:k==='point'?.85:k==='twist'?.6:.25;
+  let relPick=false;if(rel!=='any'&&['event','twist','point'].includes(k)){const rr=list.filter(it=>it.relOnly);if(rr.length&&Math.random()<(k==='event'?.45:k==='point'?.4:.35)){list=rr;relPick=true}}
+  if(!relPick&&mood!=='any'&&['event','twist','point','prop'].includes(k)){const pr=list.filter(it=>it.mood&&it.mood.has(mood)),al=list.filter(it=>it.mood&&it.mood.size);const want=k==='event'?1:k==='point'?.85:k==='twist'?.6:.25;
     if(pr.length&&Math.random()<want)list=pr;else if(k==='event'&&al.length)list=al}
   if(era==='p'&&pmode==='war'&&['place','event','twist'].includes(k)){const w=list.filter(it=>it.tags.has('war'));if(w.length&&Math.random()<(k==='place'?.45:.6))list=w}
   cur[k]={it:rnd(list),ab:Math.random()<.5};
@@ -984,7 +1022,8 @@ function renderEv(){
     box.appendChild(r);
   });
   $('#outEv').textContent=evText();
-  $('#countEv').textContent=`지금 설정으로 나올 수 있는 조합: 약 ${countEv().toLocaleString('ko-KR')}가지`;
+  {const ck=JSON.stringify([era,cls,cat,mood,rel,typeof region!=='undefined'?region:'',typeof ph!=='undefined'?ph:'',typeof pmode!=='undefined'?pmode:'',typeof ruby!=='undefined'?ruby:'',on]);if(window.__ckey!==ck){window.__ckey=ck;window.__cval=countEv()}
+  $('#countEv').textContent=`지금 설정으로 나올 수 있는 조합: 약 ${window.__cval.toLocaleString('ko-KR')}가지`}
 }
 function countEv(){
   // 시간×날씨×장소마다 맞는 사건·변수·소품 수를 곱해서 더함
@@ -1159,7 +1198,7 @@ function plan(){
   }
   return p;
 }
-function twistOK(it){return baseOK(it)&&moodOK(it)&&!it.need.some(n=>['cold','hot','rain','in','out','eat','biz','crowd','abroad'].includes(n))}
+function twistOK(it){return baseOK(it)&&moodOK(it)&&relOK(it)&&!it.need.some(n=>['cold','hot','rain','in','out','eat','biz','crowd','abroad'].includes(n))}
 function rollCourse(){
   const used=new Set();
   const pl=plan(),key=zoneKey(),zz={};
@@ -1304,7 +1343,7 @@ if(PARENT||/embed=1/.test(location.search)){
   
   if(PARENT)PARENT.postMessage({src:'rde',type:'ready'},'*');
 }
-document.body.classList.add('fold');(function(){const box=$('#moodTabs');MOODS.forEach(([k,l])=>{const b=document.createElement('button');b.className='tab'+(k===mood?' on':'');b.dataset.v=k;b.textContent=l;
+document.body.classList.add('fold');(function(){const rb=$('#relTabs');RELS.forEach(([k,l])=>{const b=document.createElement('button');b.className='tab'+(k===rel?' on':'');b.dataset.v=k;b.textContent=l;b.onclick=()=>{rel=k;store.set('ev_rel',k);rb.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));try{if(!$('#courseMode').classList.contains('hide'))rollCourse();else rollAll()}catch(e){}};rb.appendChild(b)})})();(function(){const box=$('#moodTabs');MOODS.forEach(([k,l])=>{const b=document.createElement('button');b.className='tab'+(k===mood?' on':'');b.dataset.v=k;b.textContent=l;
   b.onclick=()=>{mood=k;store.set('ev_mood',mood);setSeg('#moodTabs',mood);['event','twist','point','prop'].forEach(f=>{if(!locks[f])roll(f)});fixChain();renderEv();rollCourse()};box.appendChild(b)})})();
 fillRegion();
 $('#region').onchange=e=>{region=e.target.value;store.set('ev_region',region);syncRegion();['place','event'].forEach(k=>{if(!locks[k])roll(k)});fixChain('place');renderEv()};
