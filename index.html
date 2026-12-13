@@ -227,7 +227,7 @@ body.embed .wrap{border:0;border-radius:0;background:none;box-shadow:none!import
 .moodbox h2 em{font-style:normal}
 .moodbox .msub{color:var(--sub)!important;font-size:13px!important}
 .relrow{border-bottom:1px dashed #d3dbee!important}.relrow>span,.relrow .relq{color:var(--ink)!important;font-size:13.5px!important}
-#relSel,#region,#city,.set input{font-family:var(--ff)!important;font-size:14px!important;font-weight:700;color:var(--ink)!important;border:1px solid #aebbd8!important;border-radius:12px!important;padding:7px 12px!important;background:linear-gradient(180deg,#ffffff,#e6ecf7)!important;box-shadow:inset 0 1px 0 #fff!important}
+#relSel,#holSel,#region,#city,.set input{font-family:var(--ff)!important;font-size:14px!important;font-weight:700;color:var(--ink)!important;border:1px solid #aebbd8!important;border-radius:12px!important;padding:7px 12px!important;background:linear-gradient(180deg,#ffffff,#e6ecf7)!important;box-shadow:inset 0 1px 0 #fff!important}
 .set input{font-weight:500;background:#fff!important;width:100%}
 #moodTabs{gap:6px!important}#moodTabs .tab{font-size:13px!important;padding:6px 11px!important;background:#fff!important}
 #moodTabs .tab.on{background:linear-gradient(180deg,#ffb3e0 0%,#ff58b8 48%,#e3309c 52%,#ff74c8 100%)!important}
@@ -269,6 +269,8 @@ input[type=checkbox]{border-radius:5px!important}
 input[type=checkbox]:checked,input[type=radio]:checked{background:linear-gradient(180deg,#ffb3e0 0%,#ff58b8 48%,#e3309c 52%,#ff74c8 100%)!important;border-color:#c62f92!important}
 input[type=checkbox]:checked::after,input[type=radio]:checked::after{background:#fff!important;border-radius:50%}
 .bgm .eq i{background:var(--acc)!important}
+.relrow.r1{border-bottom:none!important;padding-bottom:0!important;margin-bottom:8px!important}
+#holSel{cursor:pointer}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -286,7 +288,7 @@ input[type=checkbox]:checked::after,input[type=radio]:checked::after{background:
     <a class="tab zt zhelp" href="install.html" target="_blank" rel="noopener">설치 방법?</a>
   </div>
   <button class="tab setbtn" id="setBtn" type="button">⚙ 설정<span id="setSum"></span></button>
-  <div class="moodbox px" id="moodBox"><h2>어떤 장면이 보고 싶어?</h2><p class="msub">고르면 사건·변수·감정까지 그 분위기로만 나와요</p><div class="relrow"><span>둘이 지금</span><select id="relSel" aria-label="둘이 지금 어떤 사이"></select><span class="relq">사이</span></div><div class="tabs seg" id="moodTabs"></div></div>
+  <div class="moodbox px" id="moodBox"><h2>어떤 장면이 보고 싶어?</h2><p class="msub">고르면 사건·변수·감정까지 그 분위기로만 나와요</p><div class="relrow r1"><span>둘이 지금</span><select id="relSel" aria-label="둘이 지금 어떤 사이"></select><span class="relq">사이</span></div><div class="relrow holrow"><span>오늘은</span><select id="holSel" aria-label="특별한 날"></select></div><div class="tabs seg" id="moodTabs"></div></div>
   <div class="tabs" id="modeTabs">
     <button class="tab on" data-mode="event">사건 뽑기</button>
     <button class="tab" data-mode="course">코스 뽑기</button>
@@ -1049,6 +1051,213 @@ let mood=store.get('ev_mood','any');if(!MOOD_OK[mood])mood='any';
 function moodOK(it){if(mood==='any'||!it.mood||!it.mood.size)return true;return[...it.mood].some(m=>MOOD_OK[mood].includes(m))&&![...it.mood].some(m=>!MOOD_OK[mood].includes(m)&&!['sw','da'].includes(m))}
 
 
+// ===== 특별한 날 (기념일·명절·시즌) =====
+const HOL_WX={
+winter:["맑고 쨍하게 추운 날@cold,winter","함박눈@cold,winter","밤새 내려 쌓인 눈@cold,winter","영하 10도 한파@m,n,g,cold,winter","살을 에는 추위@j,f,cold,winter","흐리고 눈 올 것 같은 날@cold,winter","진눈깨비@cold,winter,rain"],
+spring:["맑고 따뜻한 봄날@spring","꽃샘추위@cold,spring","봄비@rain,spring","꽃잎 날리는 봄날@spring","바람이 살랑이는 봄 저녁@spring"],
+summer:["34도 폭염@m,n,g,hot,summer","찌는 듯한 삼복더위@j,f,hot,summer","후덥지근한 열대야@m,n,g,hot,summer","갑자기 쏟아지는 소나기@rain,summer","장맛비@rain,summer","맑고 쨍한 여름날@hot,summer"],
+autumn:["선선한 가을바람@cold,autumn","맑고 높은 가을 하늘@autumn","으슬으슬한 가을비@rain,autumn,cold","쌀쌀한 늦가을 저녁@cold,autumn"]};
+const HOLS=[
+{k:'xmas_eve',l:'🎄 크리스마스 이브',s:'winter',
+ mn:{time:["12월 24일 크리스마스 이브 오후 3시@d","12월 24일 크리스마스 이브 저녁 7시@n2","12월 24일 크리스마스 이브 밤 11시@n2,late","12월 24일 크리스마스 이브 자정 직전@n2,late"],
+  place:["크리스마스 트리 앞@out,night,crowd","캐럴 나오는 카페 창가 자리@in,biz,eat","케이크 픽업 줄이 길게 선 빵집 앞@out,biz,crowd","트리 조명만 켜 둔 거실@in,night","사람들로 꽉 찬 번화가 한복판@out,crowd","성당 자정 미사@in,night,crowd"],
+  event:["{A:이} 몰래 준비한 크리스마스 선물을 들킨다","예약해 둔 레스토랑이 예약 누락으로 자리가 없다","케이크를 받아 오다 {A:이} 미끄러져 상자가 찌그러진다","{A:이} 산타 모자를 쓰고 나타나 {B:이} 웃음을 터뜨린다","길거리에서 캐럴이 나오자 {A:이} {B}의 손을 잡고 몇 발 춤을 춘다","트리 앞에서 사진을 찍어 주던 사람이 둘을 커플로 착각한다","선물 교환을 하는데 둘이 똑같은 걸 사 왔다","{A:이} 크리스마스엔 혼자 보내는 게 익숙하다고 털어놓는다","자정이 되자 {A:이} 메리 크리스마스라고 제일 먼저 말하려고 시계를 본다","사람이 너무 많아서 {A:이} {B}의 손을 놓치지 않으려고 꽉 잡는다","{B}의 가족이 이브에 같이 저녁 먹자고 둘을 부른다","택시도 안 잡히고 지하철도 끊겨 둘이 걸어서 집에 가게 된다"],
+  prop:["산타 모자","크리스마스 케이크 상자","리본 묶은 선물 상자","트리 오너먼트","캐럴 카드","뱅쇼 두 잔"],
+  act:["크리스마스 케이크 픽업하고 집에서 촛불 켜기","교보문고에서 서로 크리스마스 책 한 권씩 골라주기","다이소에서 트리 장식 사서 같이 꾸미기@c","성당 성탄 전야 미사 가보기","포토부스에서 산타 소품 끼고 네컷 찍기@c","선물 예산 정하고 서로 몰래 선물 사서 교환하기"],
+  meal:["호텔 크리스마스 디너 코스@r","트리 조명 예쁜 레스토랑 크리스마스 코스","치킨에 케이크 사서 집에서 크리스마스 파티@c","파스타집 크리스마스 한정 메뉴"],
+  night:["자정까지 크리스마스 영화 몰아보기","창밖에 눈 오는지 보면서 와인 한 잔","12시 땡 하면 선물 같이 뜯기","트리 불만 켜두고 캐럴 틀어놓고 수다"],
+  rest:["뱅쇼 파는 카페에서 몸 녹이기","크리스마스 한정 음료 마시며 쉬기"],
+  trip:["현지 크리스마스 마켓 구경","숙소에 작은 트리 사서 꾸미기","현지 성당 성탄 미사 구경","현지 크리스마스 일루미네이션 명소 산책"]},
+ m:{place:["명동 신세계백화점 미디어 파사드 앞@out,night,crowd","더현대서울 크리스마스 빌리지 안@in,biz,crowd","서울광장 크리스마스 트리 앞@out,night,crowd"],
+  event:["{A}의 휴대폰에 다른 사람의 메리 크리스마스 메시지가 연달아 온다","인스타에 둘이 같이 찍은 사진을 올릴지 말지 {A:이} 고민한다"],
+  act:["명동 신세계백화점 미디어 파사드 보기@w","더현대서울 크리스마스 빌리지 구경","광화문 크리스마스 마켓 구경@w","서울광장 스케이트장에서 스케이트","롯데월드 크리스마스 퍼레이드 보기","청계천 겨울 빛 축제 걷기@w","에버랜드 크리스마스 판타지 구경"],
+  night:["호텔 방 잡아서 루프탑 야경 보며 이브 보내기@r","청계천 빛 축제 밤 산책@w"]},
+ g:{time:["12월 24일 크리스마스 이브 저녁@n2","12월 24일 성탄 전야 밤@n2,late"],
+  place:["명동성당 앞 눈 쌓인 계단@out,night","크리스마스 장식을 한 백화점 진열창 앞@out,day,crowd","캐럴 레코드를 트는 다방@in,biz,eat"],
+  event:["{A:이} 백화점 진열창 앞에서 오래 서 있던 물건을 {B:이} 몰래 사 둔다","성탄 전야 미사에서 {A:이} {B}의 옆자리에 앉게 된다","다방 주인이 둘에게 크리스마스라며 케이크 한 조각을 내준다"],
+  prop:["크리스마스 카드","리본 묶은 양과자 상자","성탄 촛불"],
+  act:["명동성당 성탄 전야 미사","백화점 크리스마스 진열창 구경","다방에서 캐럴 레코드 듣기"],meal:["양식당 크리스마스 정찬@r","제과점 크리스마스 케이크"],night:["눈 오는 명동 거리 산책"]},
+ f:{time:["성탄 축일 전야, 해 질 녘@n2","성탄 축일 전야, 자정 미사 직전@n2,late"],
+  place:["성탄 장식을 단 광장의 큰 전나무 앞@out,night,crowd","촛불이 가득한 대성당@in,night,crowd","겨울 시장 천막 사이@out,crowd"],
+  event:["{A:이} 겨울 시장에서 {B}에게 줄 선물을 몰래 고르다 들킨다","자정 미사 종소리가 울리자 {A:이} {B}의 손을 잡는다","성탄 전야 연회에 둘이 함께 초대를 받는다"],
+  prop:["겨우살이 가지","향신료 넣은 따뜻한 포도주","촛대"],
+  act:["광장 겨울 시장 구경","대성당 자정 미사","성탄 연회 참석"],meal:["성탄 전야 연회 만찬@r","겨울 시장 군밤과 따뜻한 포도주"],night:["눈 덮인 정원 산책"]}},
+{k:'xmas',l:'🎅 크리스마스',s:'winter',
+ mn:{time:["12월 25일 크리스마스 아침 9시@d,am","12월 25일 크리스마스 오후 2시@d","12월 25일 크리스마스 저녁 7시@n2"],
+  place:["눈 쌓인 공원@out,day","선물 포장지가 널브러진 거실@in","크리스마스 브런치 카페@in,biz,eat","스케이트장@out,crowd","놀이공원 퍼레이드 앞@out,crowd"],
+  event:["{A:이} 아침에 일어나 보니 머리맡에 선물이 놓여 있다","{A:이} 직접 뜬 목도리를 선물하는데 한쪽이 더 길다","선물 포장을 뜯다가 {A:이} 안에 든 편지를 먼저 발견한다","스케이트장에서 {A:이} 넘어지면서 {B:을} 같이 끌고 넘어진다","크리스마스 당일인데 {A:이} 갑자기 일하러 나가야 한다","둘 다 선물을 깜빡하고 빈손으로 만났다","{B:이} 어릴 때 산타를 몇 살까지 믿었는지 털어놓는다","{A:이} 크리스마스 내내 {B}에게 이것저것 사주려고 한다"],
+  prop:["직접 뜬 목도리","크리스마스 카드","루돌프 머리띠","눈사람 키링","붉은 포장지"],
+  act:["눈 오면 눈사람 만들기","놀이공원 크리스마스 퍼레이드","스케이트장에서 손잡고 스케이트","크리스마스 마켓에서 서로 오너먼트 골라주기","크리스마스 영화 재개봉관 가기"],
+  meal:["크리스마스 브런치","남은 케이크로 아침 먹기@c","크리스마스 한정 애프터눈 티@r"],night:["선물 풀어보면서 집에서 와인","크리스마스 캐럴 노래방@c"],rest:["따뜻한 코코아 마시며 쉬기"],
+  trip:["현지 크리스마스 당일 풍경 산책","숙소 근처 스케이트장"]},
+ m:{act:["서울광장 스케이트장","롯데월드 아이스링크","에버랜드 크리스마스 퍼레이드"],event:["{A:이} 크리스마스 선물로 받은 걸 바로 SNS 프로필로 바꾼다"]},
+ g:{time:["12월 25일 성탄절 오후@d"],event:["{A:이} 성탄절 선물로 만년필을 건넨다"],prop:["만년필","털목도리"],act:["눈 오는 날 활동사진 구경"],meal:["양식당 성탄 오찬@r"]},
+ f:{time:["성탄 축일 아침@d,am","성탄 축일 저녁 연회@n2"],event:["성탄 아침, {A}의 방문 앞에 이름 없는 선물이 놓여 있다","성탄 무도회에서 {A:이} {B}에게 첫 춤을 청한다"],prop:["벨벳 리본 선물 상자","은 장신구"],act:["성탄 무도회","얼어붙은 호수에서 썰매 타기"],meal:["성탄 축일 만찬@r"]}},
+{k:'nye',l:'🎆 연말 (12월 31일)',s:'winter',
+ mn:{time:["12월 31일 저녁 8시@n2","12월 31일 밤 11시 50분@n2,late","12월 31일 자정, 새해 카운트다운@n2,late"],
+  place:["제야의 종 타종 행사장@out,night,crowd","카운트다운 하는 술집@in,biz,eat,night","연말 파티가 열린 루프탑@out,night","둘만 있는 방 안@in,night"],
+  event:["카운트다운 10초 전 {A:이} {B}의 얼굴을 본다","자정이 되자 주변 사람들이 다 키스하는데 둘만 어색하게 서 있다","{A:이} 올해 제일 좋았던 순간이 {B}와 있었던 날이라고 말한다","새해 소원을 말하는데 {A:이} 끝까지 안 알려준다","연말 모임에 {A:이} {B:을} 처음으로 데려간다","사람에 밀려 둘이 꼭 붙어서 카운트다운을 한다","자정에 {A}의 전화가 끊이지 않고 울린다","{A:이} 내년에도 같이 있자고 말한다"],
+  prop:["카운트다운용 폭죽","샴페인 한 병","새해 다이어리","소원 적은 쪽지"],
+  act:["보신각 제야의 종 타종 보러 가기@w","올해 사진첩 같이 넘겨보기","연말 시상식 보면서 치킨@c","서로 올해의 순간 베스트 3 말하기"],
+  meal:["연말 코스 디너@r","포장마차에서 한 해 마무리@c"],night:["집에서 카운트다운하고 샴페인 터뜨리기","노래방에서 새해 맞기@c"],
+  trip:["현지 새해 카운트다운 불꽃 보기","숙소에서 시차 맞춰 한국 새해 카운트다운 같이 하기"]},
+ m:{act:["롯데월드타워 새해 카운트다운 불꽃 보기"],night:["호텔 카운트다운 파티@r"]},
+ g:{time:["섣달 그믐밤@n2,late"],event:["제야의 종소리를 들으며 {A:이} {B}에게 새해 인사를 먼저 건넨다"],act:["종로 보신각 제야의 종 구경"]},
+ f:{time:["한 해의 마지막 밤, 자정 직전@n2,late"],event:["자정 종이 울리는 순간 {A:이} {B}의 손등에 입을 맞춘다"],act:["궁정 송년 연회"],night:["성벽 위에서 새해 불꽃 구경"]}},
+{k:'newyear',l:'🌅 새해 첫날',s:'winter',
+ mn:{time:["1월 1일 새벽 6시, 해 뜨기 직전@d,am","1월 1일 오전 10시@d","1월 1일 오후 3시@d"],
+  place:["해돋이 명소 언덕 위@out,day,crowd,mornonly","새해 첫날 문 연 국밥집@in,biz,eat","해 뜨기 전 깜깜한 바닷가@out,crowd,mornonly"],
+  event:["해가 뜨는 순간 {A:이} 해 대신 {B:을} 보고 있다","해돋이를 기다리다 너무 추워서 {A:이} {B:을} 자기 패딩 안에 넣는다","새해 첫날 {A:이} 올해 목표를 적은 종이를 보여준다","토정비결을 봤는데 {A}의 연애운이 이상하게 나온다","{A:이} 새해 첫 문자를 {B}에게 보냈다고 말한다","새해 첫날부터 둘이 사소한 걸로 투닥거린다","해돋이 보러 갔는데 구름이 껴서 해가 안 보인다"],
+  prop:["핫팩 두 개","새해 다이어리","보온병 커피","새해 소원 적은 종이"],
+  act:["남산 해맞이 가기@w","아차산 해돋이 등산@w","새해 운세·토정비결 같이 보기@c","새해 다이어리 같이 사러 가기"],
+  meal:["새해 첫 떡국","해장국집에서 새해 아침"],night:["새해 목표 같이 정하기"],
+  trip:["현지 새해 첫 일출 보기","현지 새해 첫날 시장 구경"]},
+ j:{time:["정월 초하루 해 뜰 녘@d,am"],event:["새해 첫날 {A:이} {B}에게 복주머니를 건넨다"],prop:["복주머니"],act:["뒷산에 올라 새해 첫 해 보기"]},
+ g:{time:["정월 초하루 아침@d,am"],act:["남산 해돋이"]},
+ f:{time:["새해 첫날 아침@d,am"],event:["새해 첫날 {A:이} {B}에게 한 해의 맹세를 한다"],act:["새해 미사"]}},
+{k:'seol',l:'🧧 설날',s:'winter',
+ mn:{time:["설날 아침 9시, 세배 시간@d,am","설날 오후 3시@d","설 연휴 둘째 날 저녁@n2"],
+  place:["친척들로 북적이는 큰집 거실@in,crowd","귀성 차량으로 꽉 막힌 고속도로 위 차 안@in","전 부치는 기름 냄새 가득한 부엌@in","윷판 벌어진 마당@out,day"],
+  event:["{A:이} 처음으로 {B}의 집에 설 인사를 간다","친척 어른이 {A}에게 결혼은 언제 하냐고 묻는다","{A:이} {B}에게 장난으로 세배하고 세뱃돈을 달라고 한다","윷놀이에서 {A:이} 계속 낙만 나온다","전 부치다가 {A:이} 계속 집어 먹다 {B}에게 걸린다","귀성길이 막혀서 둘이 차 안에서 여섯 시간을 보낸다","{A:이} 한복을 입고 나타나 {B:이} 말을 잃는다","친척 조카들이 {A:을} 둘러싸고 놀아달라고 매달린다","{A}의 부모님이 {B}에게 세뱃돈을 쥐여준다"],
+  prop:["세뱃돈 봉투","한복","떡국 한 그릇","윷","전 한 접시","과일 선물 세트"],
+  act:["경복궁에 한복 입고 가서 무료입장@w","남산골한옥마을 설 민속놀이","국립민속박물관 설 행사","집에서 윷놀이 내기","같이 전 부치기"],
+  meal:["떡국 끓여 먹기","남은 전으로 전찌개@c","시장 만둣국"],night:["설 특선 영화 보기","고스톱 한 판@c"],
+  trip:["현지 한인마트에서 떡국 재료 사서 숙소에서 끓여 먹기","현지 설 축제 구경"]},
+ j:{time:["설날 아침, 차례가 끝난 뒤@d,am","설날 오후, 세배 돌 무렵@d"],
+  place:["세배 손님으로 북적이는 대청마루@in,crowd","널뛰기하는 마당@out,day","연 날리는 언덕@out,day"],
+  event:["널뛰기를 하다 {A:이} 담 너머의 {B}와 눈이 마주친다","{A:이} {B}의 집에 세배를 핑계로 찾아간다","연날리기 하던 연줄이 끊어져 {A:이} 쫓아가다 {B}와 부딪힌다","{A:이} 설빔을 차려입은 {B:을} 보고 넋을 놓는다"],
+  prop:["설빔","복조리","연","떡국"],act:["널뛰기","연날리기","윷놀이","세배 다니기"],meal:["떡국","약과와 식혜"],night:["윷놀이 판"]},
+ g:{time:["설날 아침@d,am"],event:["설날, {A:이} 양복 차림으로 {B}의 집에 세배를 온다"],act:["종로 설 대목 구경"]}},
+{k:'daeboreum',l:'🌕 정월대보름',s:'winter',
+ mn:{time:["정월대보름 아침, 부럼 깨는 시간@d,am","정월대보름 밤 8시, 보름달 뜰 때@n2"],
+  place:["대보름 달집태우기 행사장@out,night,crowd","보름달이 잘 보이는 한강 둔치@out,night"],
+  event:["부럼을 깨다 {A}의 이가 아프다","{A:이} 보름달에 소원을 빌고 뭘 빌었는지 절대 안 알려준다","{A:이} 아침에 {B}에게 내 더위 사가라고 먼저 외친다","달집이 타오르는 걸 보며 {A:이} {B}의 손을 슬쩍 잡는다","오곡밥을 처음 먹어본 {A}의 반응이 미묘하다"],
+  prop:["부럼(호두·땅콩)","오곡밥","귀밝이술","나물 반찬"],
+  act:["대보름 달집태우기 축제 구경","한강에서 보름달 보며 소원 빌기@w","오곡밥이랑 나물 같이 만들기"],meal:["오곡밥 정식","나물 비빔밥"],night:["보름달 보면서 산책@w"]},
+ j:{time:["정월대보름 밤, 달 뜰 녘@n2"],place:["쥐불놀이하는 논두렁@out,night","달맞이하는 언덕@out,night"],
+  event:["쥐불놀이를 하다 {A}의 불깡통이 {B} 쪽으로 날아간다","{A:이} 다리밟기를 핑계로 {B:을} 불러낸다","달맞이 언덕에서 {A:이} 소원을 비는 {B}의 옆얼굴을 본다"],
+  prop:["쥐불 깡통","부럼"],act:["쥐불놀이","다리밟기","달맞이"],meal:["오곡밥과 묵은 나물"]}},
+{k:'valentine',l:'🍫 발렌타인데이',s:'winter',
+ mn:{time:["2월 14일 발렌타인데이 오후 4시@d","2월 14일 발렌타인데이 저녁 7시@n2","2월 14일 발렌타인데이 밤 10시@n2"],
+  place:["초콜릿 코너가 북적이는 백화점 지하@in,biz,crowd","분위기 좋은 와인바@in,biz,eat,night","커플로 꽉 찬 레스토랑@in,biz,eat,crowd"],
+  event:["{A:이} 직접 만든 초콜릿을 건네는데 모양이 엉망이다","{A:이} 다른 사람에게 받은 초콜릿을 {B:이} 발견한다","{A:이} 초콜릿 대신 손편지를 준비했다","{B:이} 발렌타인을 까맣게 잊고 있었다","초콜릿을 반으로 나눠 먹다 손가락이 닿는다","{A:이} 초콜릿을 주면서 무심한 척 아무 말도 안 한다","커플 이벤트 메뉴를 시키려면 서로 볼에 뽀뽀해야 한다"],
+  prop:["수제 초콜릿","포장 리본","하트 모양 상자","손편지"],
+  act:["초콜릿 공방에서 서로에게 줄 초콜릿 만들기","백화점 발렌타인 팝업 구경","커플 향수 공방","방탈출 카페 커플 테마@c"],
+  meal:["발렌타인 커플 코스@r","퐁듀 레스토랑"],night:["와인바에서 초콜릿 페어링","집에서 초콜릿 퐁듀"],trip:["현지 초콜릿 가게 투어","현지 발렌타인 디너"]}},
+{k:'white',l:'🍬 화이트데이',s:'spring',
+ mn:{time:["3월 14일 화이트데이 저녁 7시@n2","3월 14일 화이트데이 퇴근길@n2"],
+  place:["사탕 바구니가 쌓인 편의점 앞@out,biz","꽃집 앞@out,biz,day","분위기 좋은 레스토랑@in,biz,eat"],
+  event:["{A:이} 편의점에서 급하게 산 사탕 바구니를 들고 와서 {B:이} 웃는다","{A:이} 사탕 대신 {B:이} 갖고 싶다던 걸 기억해서 사 온다","{A:이} 한 달 전 받은 초콜릿에 대한 답을 사탕과 함께 건넨다","{B:이} 받은 사탕 중 제일 맛없는 걸 {A}의 입에 넣는다","사탕을 건네다 {A}의 손이 떨린다"],
+  prop:["사탕 바구니","막대 사탕","캔디 부케","꽃 한 송이"],
+  act:["사탕 가게에서 서로 사탕 골라주기","캔디 공방에서 수제 사탕 만들기","꽃 시장에서 꽃 사주기"],rest:["화이트데이 디저트 카페"],night:["드라이브하면서 사탕 나눠 먹기"]}},
+{k:'april',l:'🤡 만우절',s:'spring',
+ mn:{time:["4월 1일 만우절 아침 8시@d,am","4월 1일 만우절 오후@d","4월 1일 만우절 밤 11시 59분@n2,late"],
+  place:["{B}의 집 앞@out","둘이 자주 가는 카페@in,biz,eat"],
+  event:["{A:이} 만우절 장난으로 헤어지자고 했다가 {B}의 표정에 바로 후회한다","{A:이} 만우절 핑계로 진심을 고백하고 거짓말이라고 얼버무린다","{B:이} 만우절 장난인 줄 알았던 말이 진짜였다","{A:이} 장난으로 결혼하자고 했는데 {B:이} 좋다고 해버린다","{A:이} {B}의 휴대폰 배경을 몰래 바꿔둔다","둘이 서로에게 동시에 만우절 장난을 친다"],
+  prop:["가짜 반지","장난감 벌레","몰래카메라"],act:["서로 한 번씩 몰래카메라 하기","장난감 가게에서 장난 도구 쇼핑"],meal:["평소 안 먹는 이상한 메뉴 도전@c"],night:["오늘 한 거짓말 중 진짜는 뭐였는지 털어놓기"]}},
+{k:'black',l:'🖤 블랙데이',s:'spring',
+ mn:{time:["4월 14일 블랙데이 점심@d","4월 14일 블랙데이 저녁@n2"],
+  place:["솔로들이 짜장면 먹는 중국집@in,biz,eat"],
+  event:["블랙데이에 짜장면 먹으러 왔다가 둘이 우연히 합석한다","{A:이} 솔로 기념으로 짜장면을 먹자고 해서 {B:이} 기분이 묘해진다","{A:이} 내년 블랙데이엔 짜장면 먹을 일 없게 하자고 말한다","짜장 소스가 {A}의 입가에 묻어 {B:이} 닦아준다"],
+  prop:["검은 옷","짜장면 두 그릇"],act:["블랙데이 기념 검은 옷 커플룩 입고 나가기"],meal:["중국집 짜장면이랑 탕수육@c","짜장면 곱빼기 내기@c"],night:["블랙 커피 마시며 밤 산책"]}},
+{k:'rose',l:'🌹 로즈데이',s:'spring',
+ mn:{time:["5월 14일 로즈데이 저녁@n2","5월 14일 로즈데이 오후@d"],place:["장미 정원@out,day","꽃집 앞@out,biz,day"],
+  event:["{A:이} 장미 한 송이를 사 들고 어색하게 서 있다","{A:이} 장미 백 송이를 들고 나타나 {B:이} 당황한다","{B:이} 받은 장미를 말려서 간직하겠다고 한다","{A:이} 장미 가시에 손가락을 찔린다"],
+  prop:["장미 한 송이","장미 꽃다발","말린 장미"],act:["장미축제 구경@w","꽃집에서 서로 장미 색깔 골라주기"],meal:["장미 정원 보이는 레스토랑"],night:["장미 꽃잎 띄운 와인"]},
+ m:{act:["서울대공원 장미원 축제@w","중랑천 장미축제 산책@w"]}},
+{k:'kiss',l:'💋 키스데이',s:'summer',
+ mn:{time:["6월 14일 키스데이 밤 10시@n2","6월 14일 키스데이 저녁@n2"],place:["한강 다리 아래@out,night","집 앞 가로등 아래@out,night"],
+  event:["{A:이} 오늘이 키스데이라는 걸 핑계로 다가온다","{B:이} 키스데이인 걸 알고 하루 종일 {A:을} 피해 다닌다","친구들이 오늘 키스데이라고 둘을 놀린다","{A:이} 헤어지기 직전에 {B:을} 다시 불러 세운다"],
+  prop:["립밤","민트 사탕"],act:["한강 피크닉","야경 명소 산책@w"],meal:["분위기 좋은 루프탑 레스토랑"],night:["집 앞까지 바래다주기"]}},
+{k:'cherry',l:'🌸 벚꽃 피는 주말',s:'spring',
+ mn:{time:["벚꽃 만개한 4월 토요일 오후 2시@d","벚꽃 만개한 4월 밤 9시@n2"],
+  place:["벚꽃길@out,crowd","벚꽃 아래 돗자리@out,day","밤벚꽃 조명 켜진 호숫가@out,night"],
+  event:["{A}의 머리에 벚꽃잎이 내려앉아 {B:이} 떼어준다","떨어지는 벚꽃잎을 잡으면 이뤄진다는 말에 {A:이} 필사적으로 뛰어다닌다","벚꽃 사진을 찍어 준다던 {A:이} 계속 {B}만 찍는다","사람이 너무 많아서 둘이 떠밀리듯 걷는다","갑자기 바람이 불어 벚꽃비가 쏟아진다"],
+  prop:["돗자리","벚꽃 라떼","필름 카메라"],
+  act:["벚꽃길 걷기@w","벚꽃 아래 피크닉","밤벚꽃 산책@w"],rest:["벚꽃 시즌 한정 디저트 카페"],night:["밤벚꽃 보며 캔맥주@c"]},
+ m:{act:["여의도 윤중로 벚꽃길@w","석촌호수 벚꽃 산책@w","서울숲 벚꽃 피크닉"]},
+ j:{time:["꽃 피는 춘삼월 오후@d"],event:["꽃놀이 나왔다가 {A:이} {B}의 쓰개치마 자락을 밟는다"],act:["꽃놀이","화전놀이"],meal:["진달래 화전"]},
+ f:{time:["꽃 축제가 열린 봄날 오후@d"],event:["꽃 축제에서 {A:이} {B}의 머리에 화관을 씌워준다"],act:["봄꽃 축제 구경"]}},
+{k:'chilseok',l:'🌌 칠석',s:'summer',
+ mn:{time:["음력 7월 7일 칠석 밤 10시@n2"],place:["별이 잘 보이는 언덕@out,night","옥상 평상@out,night"],
+  event:["{A:이} 견우와 직녀 이야기를 해주다 일 년에 한 번만 보는 건 못 하겠다고 말한다","칠석날 비가 오자 {A:이} 견우직녀가 우는 거라고 말한다","{A:이} 별자리 앱 없이 은하수를 찾겠다고 고집을 부린다"],
+  prop:["돗자리","망원경"],act:["별 보러 교외로 나가기","천문대 가기"],rest:["밀전병 부쳐 먹기"],meal:["견우직녀 이야기 나오는 한정식집"],night:["옥상에서 별 보기"]},
+ j:{time:["칠월 칠석 밤@n2"],place:["오작교가 놓인 개울가@out,night"],event:["칠석날 밤 {A:이} 개울 건너편에서 {B:을} 기다린다","{A:이} 바느질 솜씨를 빌며 {B}에게 줄 주머니를 짓는다"],prop:["오색실","향낭"],act:["칠석 걸교(바느질 솜씨 빌기)"],meal:["밀전병과 햇과일"]}},
+{k:'chuseok',l:'🌕 추석',s:'autumn',
+ mn:{time:["추석 당일 아침@d,am","추석 연휴 오후 3시@d","추석 밤, 보름달 뜰 때@n2"],
+  place:["송편 빚는 거실@in","보름달 뜬 시골집 마당@out,night","귀성객으로 붐비는 기차역@in,crowd"],
+  event:["{A:이} 빚은 송편만 모양이 엉망이다","{A:이} 예쁜 송편을 빚으면 예쁜 애 낳는다는 말에 갑자기 진지해진다","{B}의 친척이 {A:을} 위아래로 훑어본다","명절 기차표를 못 구해서 둘이 입석으로 간다","보름달에 소원을 빌다 {A:이} 무심코 {B}의 이름을 말한다","{A:이} 명절 잔소리에 지쳐 {B}에게 연락한다","{B}의 시골집에서 {A:이} 하룻밤 자고 가게 된다"],
+  prop:["송편","선물 세트","햇과일 바구니","기차표 두 장"],
+  act:["같이 송편 빚기","남산골한옥마을 추석 한마당","경복궁 한복 입고 산책@w","시골집 가서 밤 줍기@w"],meal:["명절 음식 남은 걸로 한 상@c","토란국"],night:["보름달 보며 소원 빌기","추석 특선 영화"],trip:["현지 한인 추석 행사"]},
+ j:{time:["한가위 보름달 뜬 밤@n2","한가위 낮@d"],place:["강강술래 하는 마을 공터@out,night,crowd","햇곡식 거두는 들판@out,day"],
+  event:["강강술래를 하다 {A}의 손이 {B}의 손에 닿는다","씨름판에서 {A:이} {B:을} 위해 이기겠다고 큰소리친다","{A:이} 한가위 달 아래서 {B}에게 혼담 이야기를 꺼낸다"],
+  prop:["송편","햇밤"],act:["강강술래","씨름 구경","달맞이"],meal:["송편과 토란국"]}},
+{k:'fireworks',l:'🎇 불꽃축제',s:'autumn',
+ mn:{time:["불꽃축제 날 저녁 7시@n2","불꽃축제 날 오후 1시, 자리 잡으러@d"],
+  place:["불꽃 명당 강변 잔디밭@out,night,crowd","불꽃이 보이는 레스토랑 창가@in,biz,eat,night"],
+  event:["불꽃이 터지는 순간 {A:이} 하늘 대신 {B:을} 본다","명당 잡으려고 오후부터 기다리다 둘 다 지친다","사람이 너무 많아서 휴대폰이 안 터져 서로를 잃어버린다","마지막 불꽃이 끝나자 {A:이} 아쉬운 듯 {B}의 손을 놓지 않는다"],
+  prop:["돗자리","담요","핫팩"],act:["불꽃축제 명당 자리 잡기@w"],meal:["치킨 배달 받아 강변에서@c"],night:["불꽃 끝나고 인파 피해 천천히 걷기@w"]},
+ m:{act:["서울세계불꽃축제 보러 여의도 한강공원@w","이촌 한강공원에서 불꽃 보기"],meal:["불꽃 보이는 63빌딩 레스토랑@r"]}},
+{k:'halloween',l:'🎃 할로윈',s:'autumn',
+ mn:{time:["10월 31일 할로윈 저녁 8시@n2","10월 31일 할로윈 밤 11시@n2,late"],
+  place:["호박등 켜놓은 거실@in,night","분장한 사람들 많은 놀이공원@out,crowd","할로윈 장식한 바@in,biz,eat,night"],
+  event:["{A:이} 공들인 분장을 하고 나타났는데 {B:이} 못 알아본다","둘이 말도 안 하고 커플 코스튬을 맞춰 입고 왔다","귀신의 집에서 {A:이} 무서워서 {B}의 팔에 매달린다","{A:이} 사탕 안 주면 장난친다며 {B:을} 따라다닌다","공포 영화를 보다 {B:이} 점점 {A} 쪽으로 붙는다","분장을 지우다 {A:이} {B}의 얼굴을 닦아준다"],
+  prop:["호박 바구니","마녀 모자","가짜 피 분장","사탕 한 봉지","해골 머리띠"],
+  act:["커플 코스튬 맞춰 입기","호박 조각해서 호박등 만들기","공포 방탈출 카페@c","귀신의 집 가기"],rest:["할로윈 한정 디저트 카페"],night:["집에서 공포 영화 몰아보기","할로윈 홈파티"],trip:["현지 할로윈 거리 구경"]},
+ m:{act:["에버랜드 할로윈 축제","롯데월드 할로윈 축제"]},
+ f:{time:["추수 축제 마지막 밤@n2"],place:["가면을 쓴 사람들로 가득한 연회장@in,night,crowd"],event:["가면 무도회에서 {A:이} 가면 쓴 {B:을} 한눈에 알아본다","가면을 쓴 채로 {A:이} {B}에게 춤을 청한다"],prop:["가면"],act:["가면 무도회"]}},
+{k:'pepero',l:'🥢 빼빼로데이',s:'autumn',
+ mn:{time:["11월 11일 빼빼로데이 오후@d","11월 11일 빼빼로데이 저녁@n2"],
+  place:["빼빼로 탑이 쌓인 편의점 앞@out,biz","교실 같은 사무실 자리@in"],
+  event:["{A:이} 빼빼로 게임을 하자고 한다","{A:이} 편의점에서 제일 큰 빼빼로를 사 왔다","{A:이} 수제 빼빼로를 만들었는데 다 부러졌다","{A}의 책상에 다른 사람이 놓고 간 빼빼로가 있다","{B:이} 빼빼로 대신 가래떡을 준다"],
+  prop:["빼빼로","대형 빼빼로","가래떡"],act:["수제 빼빼로 만들기","편의점 돌면서 빼빼로 종류 다 모으기@c"],rest:["가래떡 구워 먹기@c"],night:["빼빼로 게임"]}},
+{k:'dongji',l:'🫘 동지',s:'winter',
+ mn:{time:["동짓날 저녁, 일 년 중 밤이 제일 긴 날@n2"],place:["팥죽집@in,biz,eat"],
+  event:["{A:이} 동지 팥죽에 새알심을 나이만큼 넣어야 한다고 우긴다","일 년 중 밤이 제일 긴 날이라며 {A:이} 오늘은 늦게 들어가도 된다고 한다","{A:이} 팥죽을 싫어한다고 해서 {B:이} 단팥죽으로 바꿔 사 온다"],
+  prop:["팥죽","새알심"],act:["팥죽 같이 쑤기"],meal:["동지 팥죽@c"],night:["제일 긴 밤이니까 밤새 수다"]},
+ j:{time:["동짓날 긴 밤@n2,late"],event:["동지 팥죽을 쑤다 {A:이} {B}의 볼에 팥을 묻힌다","가장 긴 밤, {A:이} {B}의 방 앞을 서성인다"],prop:["팥죽"],act:["팥죽 쑤기"],meal:["동지 팥죽"]}},
+{k:'firstsnow',l:'❄️ 첫눈 오는 날',s:'winter',
+ mn:{time:["첫눈 오는 날 저녁 6시@n2","첫눈 오는 날 밤 10시@n2"],place:["첫눈 내리는 거리@out","눈 내리는 창가 자리@in,biz,eat"],
+  event:["첫눈이 오면 만나자던 약속을 {A:이} 기억하고 있다","첫눈이 오자 {A:이} 제일 먼저 {B}에게 전화한다","손바닥에 내려앉은 눈송이를 {A:이} {B}에게 보여준다","{A:이} 첫눈 오는 날 고백하면 이뤄진다는 말을 믿는다"],
+  prop:["목도리","털장갑","따뜻한 캔커피"],act:["눈 맞으며 산책@w","눈사람 만들기"],meal:["눈 보이는 창가에서 국물 요리"],night:["눈 오는 밤 포장마차@c"]},
+ j:{time:["첫눈 내리는 저녁@n2"],event:["첫눈 내리는 날 {A:이} {B}의 집 담장 너머로 서찰을 던진다"],act:["눈 내린 뒷산 산책"]},
+ f:{time:["첫눈 내리는 오후@d"],event:["첫눈 오는 날 {A:이} 창가에 선 {B:을} 발견한다"],act:["눈 덮인 정원 산책"]},
+ g:{time:["첫눈 오는 저녁@n2"],event:["첫눈 오는 날 {A:이} 전차 정류장에서 {B:을} 기다린다"],act:["눈 오는 종로 거리 산책"]}},
+{k:'d100',l:'💯 사귄 지 100일',s:'',
+ mn:{time:["사귄 지 100일 되는 날 저녁 7시@n2","사귄 지 100일 되는 날 자정@n2,late"],place:["처음 만났던 장소@out","100일 이벤트 준비된 레스토랑@in,biz,eat"],
+  event:["{A:이} 100일을 까먹은 줄 알았는데 깜짝 이벤트를 준비했다","{B:이} 100일을 진짜 까먹었다","{A:이} 100일 동안 찍은 사진으로 앨범을 만들어 왔다","100일 반지를 맞추러 갔는데 {A}의 손가락 사이즈를 {B:이} 이미 알고 있다","{A:이} 100일 편지를 소리 내서 읽어달라고 한다"],
+  prop:["커플링","100일 편지","사진 앨범","꽃다발"],act:["커플링 맞추러 가기","처음 데이트했던 곳 다시 가기","100일 기념 사진 찍기"],meal:["100일 기념 코스 디너"],night:["100일 편지 교환"]}},
+{k:'anniv',l:'💍 1주년 기념일',s:'',
+ mn:{time:["1주년 기념일 저녁@n2","1주년 기념일 아침@d,am"],place:["처음 고백했던 장소@out","기념일 예약해 둔 레스토랑@in,biz,eat"],
+  event:["{A:이} 1년 전 오늘 입었던 옷을 똑같이 입고 나온다","{A:이} 1년 동안 서운했던 걸 하나씩 꺼내며 웃는다","{A:이} 1년 전 처음 만난 날을 {B}보다 더 자세히 기억한다","기념일 선물로 {A:이} 미래 계획을 이야기한다","{A:이} 내년 기념일 계획까지 벌써 세워 뒀다"],
+  prop:["1주년 편지","기념일 케이크","타임캡슐"],act:["첫 데이트 코스 그대로 다시 하기","1년 사진 모아서 영상 만들기","타임캡슐 묻기"],meal:["기념일 코스 디너@r","처음 같이 먹었던 메뉴 다시 먹기"],night:["1년 동안 고마웠던 거 말하기"]},
+ f:{time:["약혼 1주년 기념일 저녁@n2"],event:["기념일에 {A:이} 가문의 반지를 {B}에게 건넨다"],act:["기념 연회"]},
+ g:{time:["만난 지 1년 되는 날 저녁@n2"],event:["{A:이} 1년 전 처음 만난 다방으로 {B:을} 데려간다"]}}
+];
+// 생일 (주인공 {G} / 챙겨주는 사람 {H})
+const BDAY={
+ time:["{G}의 생일 자정@n2,late","{G}의 생일 아침@d,am","{G}의 생일 저녁 7시@n2"],
+ place:["{G}의 집 현관 앞@out,night","생일 케이크 들고 서 있는 골목@out,night","예약해 둔 레스토랑@in,biz,eat"],
+ event:["{H:이} 자정에 맞춰 {G}의 집 앞에 케이크를 들고 나타난다","{G:이} 자기 생일을 아무한테도 말 안 했는데 {H:이} 알고 있다","{H:이} {G}의 생일을 깜빡했다가 들킨다","생일 촛불을 끄기 전에 {G:이} 소원을 빌다 {H:을} 슬쩍 본다","{H:이} 깜짝 파티를 준비했는데 {G:이} 다 눈치채고 있었다","{H:이} {G}에게 줄 선물을 직접 만들다 손을 다쳤다","{G}의 생일인데 둘이 크게 싸운다","{H:이} 생일 축하 노래를 부르다 음이탈이 난다"],
+ prop:["생일 케이크","생일 초","선물 상자","생일 카드","고깔모자"],
+ act:["{G:이} 갖고 싶어 했던 거 같이 사러 가기","레터링 케이크 주문하고 픽업하기","{G}의 생일 깜짝 파티","생일 기념 사진관 촬영"],
+ meal:["생일 기념 코스 디너","{G:이} 제일 좋아하는 음식으로 한 끼"],night:["케이크 초 불고 소원 빌기","생일 자정까지 같이 있기"]};
+const HG={mn:['m','n'],m:['m'],g:['g'],f:['f'],j:['j','w']},HF=['time','place','event','prop','act','meal','night','rest','trip'];
+const HOL={};
+function holAdd(k,l,s,groups){const h={k,l,s,eras:new Set(),P:{}};HF.forEach(f=>h.P[f]=[]);
+  for(const g in groups){const src=groups[g];if(!src)continue;HG[g].forEach(e=>h.eras.add(e));if(HG[g].includes('m'))h.eras.add('s');
+    HF.forEach(f=>(src[f]||[]).forEach(x=>{const it=P(x);if(!ERAS.some(e=>it.tags.has(e)))HG[g].forEach(e=>it.tags.add(e));it.hol=k;h.P[f].push(it)}))}
+  h.P.event.forEach(tagMood);h.P.prop.forEach(tagMood);
+  h.wx=s?HOL_WX[s].map(x=>{const it=P(x);if(it.tags.has('j'))it.tags.add('w');it.hol=k;return it}):null;HOL[k]=h}
+HOLS.forEach(h=>holAdd(h.k,h.l,h.s,{mn:h.mn,m:h.m,g:h.g,f:h.f,j:h.j}));
+[['bdayM','🎂 남주 생일','M','F'],['bdayF','🎂 여주 생일','F','M']].forEach(([k,l,G,H])=>{const o={};for(const f in BDAY)o[f]=BDAY[f].map(x=>x.replace(/\{G/g,'{'+G).replace(/\{H/g,'{'+H));holAdd(k,l,'',{mn:o})});
+const HOL_ORDER=['xmas_eve','xmas','nye','newyear','seol','daeboreum','valentine','white','april','black','rose','cherry','kiss','chilseok','chuseok','fireworks','halloween','pepero','firstsnow','dongji','d100','anniv','bdayM','bdayF'];
+let hol=store.get('ev_hol','none'),holCur=null;
+function holAvail(){return HOL_ORDER.map(k=>HOL[k]).filter(h=>h&&h.eras.has(era))}
+function holLabel(h){const n=names();return h.l.replace('남주',n.M).replace('여주',n.F)}
+function holNow(){if(hol==='none')return null;if(hol==='rand'){const a=holAvail();if(!a.length)return null;if(!holCur||!HOL[holCur].eras.has(era))holCur=rnd(a).k;return HOL[holCur]}
+  return HOL[hol]&&HOL[hol].eras.has(era)?HOL[hol]:null}
+function holReroll(){if(hol==='rand'){const a=holAvail();holCur=a.length?rnd(a).k:null}}
 function josa(n,j){
   const c=n.charCodeAt(n.length-1);let bat=false,rieul=false;
   if(c>=0xAC00&&c<=0xD7A3){const f=(c-0xAC00)%28;bat=f!==0;rieul=f===8}
@@ -1113,7 +1322,7 @@ function valid(k,it){
   if(k!=='weather'&&k!=='time'&&!seasonOK(it))return false;
   if(it.tags.has('nolate')&&on.time&&cur.time&&cur.time.it.tags.has('late'))return false;
   if(it.tags.has('norain')&&on.weather&&cur.weather&&cur.weather.it.tags.has('rain'))return false;
-  if(k==='event'&&cat==='all'&&on.place&&cur.place&&it.cat!==cur.place.it.cat)return false;
+  if(k==='event'&&cat==='all'&&on.place&&cur.place&&!it.hol&&!cur.place.it.hol&&it.cat!==cur.place.it.cat)return false;
   const t=on.time&&cur.time?cur.time.it:null;
   if(k==='place')return relOK(it)&&timeOKforPlace(it,t);
   if(k==='time'&&on.place&&cur.place)return timeOKforPlace(cur.place.it,it);
@@ -1129,6 +1338,10 @@ function valid(k,it){
 }
 function poolOf(k){const all=k==='place'?places():k==='event'?events():D[k];return all}
 function roll(k){
+  {const H=holNow();if(H){
+    if(k==='time'){const l=H.P.time.filter(eraOK);if(l.length){cur.time={it:rnd(l),ab:Math.random()<.5};return}}
+    if(k==='weather'&&H.wx){const l=H.wx.filter(eraOK);if(l.length){cur.weather={it:rnd(l),ab:false};return}}
+    const pr={place:.6,event:.7,prop:.6}[k];if(pr&&Math.random()<pr){const l=H.P[k].filter(it=>valid(k,it));if(l.length){cur[k]={it:rnd(l),ab:Math.random()<.5};return}}}}
   const all=poolOf(k);let list=all.filter(it=>valid(k,it));
   if(!list.length)list=all.filter(baseOK);if(!list.length)list=all;
   let relPick=false;if(rel!=='any'&&['event','twist','point'].includes(k)){const rr=list.filter(it=>it.relOnly);if(rr.length&&Math.random()<(k==='event'?.45:k==='point'?.4:.35)){list=rr;relPick=true}}
@@ -1141,7 +1354,7 @@ function fixChain(from){ // 앞 항목이 바뀌면 뒤에 안 맞게 된 항목
   const order=FIELDS.map(f=>f[0]);const start=from?order.indexOf(from)+1:0;
   for(let i=start;i<order.length;i++){const k=order[i];if(!cur[k]||(!locks[k]&&!valid(k,cur[k].it)))roll(k)}
 }
-function rollAll(){FIELDS.forEach(([k])=>{if(!locks[k])roll(k)});fixChain();renderEv()}
+function rollAll(){holReroll();FIELDS.forEach(([k])=>{if(!locks[k])roll(k)});fixChain();renderEv()}
 
 function renderEv(){
   const box=$('#rows');box.innerHTML='';
@@ -1157,21 +1370,21 @@ function renderEv(){
     box.appendChild(r);
   });
   $('#outEv').textContent=evText();
-  {const ck=JSON.stringify([era,cls,cat,mood,rel,typeof region!=='undefined'?region:'',typeof ph!=='undefined'?ph:'',typeof pmode!=='undefined'?pmode:'',typeof ruby!=='undefined'?ruby:'',on]);if(window.__ckey!==ck){window.__ckey=ck;window.__cval=countEv()}
+  {const ck=JSON.stringify([era,cls,cat,mood,rel,hol,holCur,typeof region!=='undefined'?region:'',typeof ph!=='undefined'?ph:'',typeof pmode!=='undefined'?pmode:'',typeof ruby!=='undefined'?ruby:'',on]);if(window.__ckey!==ck){window.__ckey=ck;window.__cval=countEv()}
   $('#countEv').textContent=`지금 설정으로 나올 수 있는 조합: 약 ${window.__cval.toLocaleString('ko-KR')}가지`}
 }
 function countEv(){
   // 시간×날씨×장소마다 맞는 사건·변수·소품 수를 곱해서 더함
   const save={...cur};let total=0;
-  const T=on.time?D.time.filter(baseOK):[null],W=on.weather?D.weather.filter(baseOK):[null],PL=on.place?places().filter(eraOK):[null];
+  const H=holNow();const T=on.time?(H&&H.P.time.some(eraOK)?H.P.time.filter(eraOK):D.time.filter(baseOK)):[null],W=on.weather?(H&&H.wx?H.wx.filter(eraOK):D.weather.filter(baseOK)):[null],PL=on.place?places().filter(eraOK).concat(H?H.P.place.filter(eraOK):[]):[null];
   const pt=on.point?D.point.length*2:1;
   for(const t of T)for(const w of W){
     cur.time=t?{it:t}:undefined;cur.weather=w?{it:w}:undefined;
     for(const p of PL){
       if(p&&t&&!timeOKforPlace(p,t))continue;cur.place=p?{it:p}:undefined;
-      const ev=on.event?events().filter(x=>valid('event',x)).length:1;
+      const ev=on.event?events().concat(H?H.P.event:[]).filter(x=>valid('event',x)).length:1;
       const tw=on.twist?D.twist.filter(x=>valid('twist',x)).length*2:1;
-      const pr=on.prop?D.prop.filter(x=>valid('prop',x)).length:1;
+      const pr=on.prop?D.prop.concat(H?H.P.prop:[]).filter(x=>valid('prop',x)).length:1;
       total+=ev*tw*pr*pt;
     }
   }
@@ -1252,6 +1465,8 @@ const DAYSLOTS=[['act',10.5],['meal1',12],['act',14],['rest',16],['meal2',18.5],
 function afterArrival(T,until){return DAYSLOTS.filter(([t,h])=>h>=T-.6&&Math.max(h,T+.5)<=until).map(([t,h])=>[t,Math.max(h,T+.5)])}
 
 function pickC(type,used,city,zone,lab){
+  {const H=holNow();const f=city?(['act','night'].includes(type)?'trip':null):({meal1:'meal',meal2:'meal',act:'act',night:'night',rest:'rest'}[type]);
+   if(H&&f&&Math.random()<({act:.65,night:.6,meal:.45,rest:.45,trip:.5}[f])){const l=H.P[f].filter(x=>okC(x)&&!used.has(x.t));if(l.length)return rnd(l).t}}
   let pools;
   if(city){const k=CMAP[type];pools=[city[k],FI[k]]}else pools=[CO[cKey()][type]];
   const o=opt();
@@ -1334,7 +1549,7 @@ function plan(){
   return p;
 }
 function twistOK(it){return baseOK(it)&&moodOK(it)&&relOK(it)&&!it.need.some(n=>['cold','hot','rain','in','out','eat','biz','crowd','abroad'].includes(n))}
-function rollCourse(){
+function rollCourse(){holReroll();
   const used=new Set();
   const pl=plan(),key=zoneKey(),zz={};
   const zpools=key?(tripCity?['meal','act','rest','din','night','stay'].map(k=>tripCity[k]):['meal1','act','rest','meal2','night','stay'].map(k=>CO[cKey()][k]||[])):[];
@@ -1347,8 +1562,8 @@ function rollCourse(){
 }
 function dayName(d){const n=slots.length?slots[slots.length-1].day+1:1;
   let s=n===1?'(오늘)':(n===2&&!tripCity?(d?'(내일)':'(오늘)'):`(${d+1}일차)`);
-  if(tripCity)s=s.replace(')',` · ${tripCity.n})`);return s}
-function slotText(s){return (s.pre||'')+s.text}
+  if(tripCity)s=s.replace(')',` · ${tripCity.n})`);{const H=holNow();if(H&&d===0)s=s.replace(')',' · '+holLabel(H).replace(/^\S+\s/,'')+')')}return s}
+function slotText(s){return (s.pre||'')+fill(s.text,false)}
 function renderCo(){
   const box=$('#slots');box.innerHTML='';let lastDay=-1;
   slots.forEach(s=>{
@@ -1410,7 +1625,7 @@ document.querySelectorAll('#pmTabs .tab').forEach(b=>b.onclick=()=>{pmode=b.data
 $('#ruby').onchange=e=>{ruby=e.target.checked;store.set('ev_ruby',ruby?'1':'0');pReroll()};
 if(!['st','ea'].includes(ph))ph='st';if(!['peace','war'].includes(pmode))pmode='peace';if(!P_KEYS.includes(prank))prank='pv';syncP();
 document.querySelectorAll('#eraTabs .tab').forEach(b=>b.onclick=()=>{era=b.dataset.v;store.set('ev_era',era);setSeg('#eraTabs',era);renderCls();syncP();
-  syncRegion();FIELDS.forEach(([k])=>{if(!locks[k])roll(k)});fixChain();renderEv();syncCourseUI();rollCourse()});
+  syncRegion();if(window.syncHol)syncHol();FIELDS.forEach(([k])=>{if(!locks[k])roll(k)});fixChain();renderEv();syncCourseUI();rollCourse()});
 document.querySelectorAll('#catTabs .tab').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#catTabs .tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');
   cat=b.dataset.cat;syncRegion();['place','event'].forEach(k=>{if(!locks[k])roll(k)});fixChain('place');renderEv()});
@@ -1478,7 +1693,11 @@ if(PARENT||/embed=1/.test(location.search)){
   
   if(PARENT)PARENT.postMessage({src:'rde',type:'ready'},'*');
 }
-document.body.classList.add('fold');(function(){const sel=$('#relSel');RELS.forEach(([k,l])=>{const o=document.createElement('option');o.value=k;o.textContent=k==='any'?'상관없음':l;sel.appendChild(o)});sel.value=rel;sel.onchange=()=>{rel=sel.value;store.set('ev_rel',rel);try{if(!$('#courseMode').classList.contains('hide'))rollCourse();else rollAll()}catch(e){}}})();(function(){const box=$('#moodTabs');MOODS.forEach(([k,l])=>{const b=document.createElement('button');b.className='tab'+(k===mood?' on':'');b.dataset.v=k;b.textContent=l;
+document.body.classList.add('fold');(function(){const sel=$('#holSel');
+  window.syncHol=function(){const a=holAvail();sel.innerHTML='';[['none','평범한 날'],['rand','🎲 기념일 랜덤']].concat(a.map(x=>[x.k,holLabel(x)])).forEach(([k,l])=>{const o=document.createElement('option');o.value=k;o.textContent=l;sel.appendChild(o)});
+    if(hol!=='none'&&hol!=='rand'&&!a.some(x=>x.k===hol))hol='none';sel.value=hol;$('.holrow').style.display=a.length?'':'none'};
+  syncHol();sel.onchange=()=>{hol=sel.value;holCur=null;store.set('ev_hol',hol);try{if(!$('#courseMode').classList.contains('hide'))rollCourse();else rollAll()}catch(e){}};
+  ['#nM','#nF'].forEach(q=>{const x=$(q);if(x)x.addEventListener('change',()=>syncHol())})})();(function(){const sel=$('#relSel');RELS.forEach(([k,l])=>{const o=document.createElement('option');o.value=k;o.textContent=k==='any'?'상관없음':l;sel.appendChild(o)});sel.value=rel;sel.onchange=()=>{rel=sel.value;store.set('ev_rel',rel);try{if(!$('#courseMode').classList.contains('hide'))rollCourse();else rollAll()}catch(e){}}})();(function(){const box=$('#moodTabs');MOODS.forEach(([k,l])=>{const b=document.createElement('button');b.className='tab'+(k===mood?' on':'');b.dataset.v=k;b.textContent=l;
   b.onclick=()=>{mood=k;store.set('ev_mood',mood);setSeg('#moodTabs',mood);['event','twist','point','prop'].forEach(f=>{if(!locks[f])roll(f)});fixChain();renderEv();rollCourse()};box.appendChild(b)})})();
 fillRegion();
 $('#region').onchange=e=>{region=e.target.value;store.set('ev_region',region);syncRegion();['place','event'].forEach(k=>{if(!locks[k])roll(k)});fixChain('place');renderEv()};
