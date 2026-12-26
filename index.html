@@ -345,6 +345,14 @@ body.v2.v2old .v2back{display:flex;align-items:center;gap:10px;margin:0 0 12px;f
 .v2empty{text-align:center;color:#9a91ad;font-size:13.5px;padding:24px 0}
 
 body.v2edit #setBtn,body.v2edit #moodBox,body.v2edit #modeTabs,body.v2edit .set,body.v2edit .toolbar,body.v2edit #catTabs,body.v2edit #regionRow,body.v2edit #eventMode>.hint,body.v2edit #insMode,body.v2edit #alts,body.v2edit #eventMode .main,body.v2edit #outEv,body.v2edit #countEv{display:none!important}
+
+.v2ctx{margin:12px 0 0;background:#fff;border-radius:18px;padding:11px 13px;box-shadow:0 2px 10px rgba(120,80,160,.07)}
+.v2ctx[hidden]{display:none}
+.v2ctx .h{display:flex;justify-content:space-between;align-items:center}.v2ctx .h b{font-size:13px;font-weight:900;color:#7d6f96}
+.v2ctx .rr{border:0;background:#f6f1fb;color:#6e5c92;font:800 12px Pretendard,sans-serif;padding:5px 10px;border-radius:99px;cursor:pointer}
+.v2ctx .cs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.v2ctx .cs button{border:0;background:#f2ecfb;color:#4f4170;font:800 13px Pretendard,sans-serif;padding:6px 10px;border-radius:99px;cursor:pointer}
+.v2ctx .cs button.off{background:#f7f7f9;color:#c3bdd0;text-decoration:line-through}
+.v2ctx .n{margin:7px 0 0;font-size:12px;color:#a79fb8;font-weight:600}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -364,6 +372,7 @@ body.v2edit #setBtn,body.v2edit #moodBox,body.v2edit #modeTabs,body.v2edit .set,
   <section id="v2">
     <div class="v2room" id="v2room"></div>
     <div class="v2flt" id="v2flt"></div>
+    <div class="v2ctx" id="v2ctx" hidden></div>
     <div class="v2hd"><b>오늘의 장면 3개</b><button type="button" id="v2more">🎲 다른 3개</button></div>
     <p class="v2sub" id="v2sub"></p>
     <div class="v2cards" id="v2cards"></div>
@@ -2058,21 +2067,63 @@ document.getElementById('rows').addEventListener('click',e=>{const l=e.target.cl
   const clsName=(e,c)=>e==='p'?'':((CLS_LABEL[e]||[])[CLS_KEYS.indexOf(c)]||'');
   const roomDesc=r=>[ERA_NM[r.era],clsName(r.era,r.cls),r.rel&&r.rel!=='any'?relName(r.rel):''].filter(Boolean).join(' · ');
 
+  /* ---------- 지금 대화 읽기 (제타 안 창에서만) ---------- */
+  const CTX_R={
+    time:[['밤',/밤|새벽|자정|한밤|야경|달빛|잠들|잘 자|불을 끄|불 꺼/],['아침',/아침|출근길|해가 뜨|눈을 뜨|일어나|모닝/],['낮',/점심|오후|한낮|햇살|햇빛/],['저녁',/저녁|노을|해 질|퇴근/]],
+    place:[['집 안',/집에|집 안|방 안|방에|거실|소파|침대|이불|부엌|주방|현관|욕실|샤워|베란다/],['회사',/회사|사무실|회의실|탕비실|팀장|대리님|업무/],['차 안',/차 안|차에 타|운전|조수석|운전석|핸들|시동/],['카페',/카페|커피숍/],['식당·술집',/식당|레스토랑|술집|포차|고깃집|바에|와인바|횟집/],['밖',/거리|길을|길에|공원|산책|바다|해변|강가|한강|정류장|골목|광장/],['학교',/학교|교실|강의실|캠퍼스|도서관/],['병원',/병원|병실|응급실/]],
+    weather:[['비',/비가|빗소리|빗물|우산|소나기|장마|젖은|젖었|흠뻑/],['눈',/눈이 내|눈송이|함박눈|눈길|첫눈|눈이 쌓/],['추위',/추워|춥|입김|얼어|시려/],['더위',/더워|덥|땀이|폭염|후덥/]],
+    mood:[['다툰 분위기',/화났|화나|짜증|싸웠|싸우|미안해|사과|서운|울었|울고|눈물|그만해|됐어|나가/,['mu','fi']],['달달한 분위기',/좋아해|사랑해|안아|껴안|키스|입맞|입술|손을 잡|손잡|설레|두근|귀여|예뻐/,['sw','sk']],['질투하는 분위기',/질투|다른 남자|다른 여자|전 남친|전 여친|누구야|누군데/,['je','fi']]]};
+  const CTX_P={'집 안':'home','회사':/회사|사무실|탕비실|회의실|야근/,'차 안':/차 안|차에|드라이브|조수석|주차/,'카페':/카페/,'식당·술집':/식당|레스토랑|포차|술집|바$|바 |와인|고깃집|이자카야|횟집/,'밖':null,'학교':/학교|교실|캠퍼스|강의실|도서관/,'병원':/병원|병실/};
+  const CTX_T={'밤':/밤|새벽|자정/,'아침':/아침|오전/,'낮':/점심|오후|낮/,'저녁':/저녁/};
+  const CTX_W={'비':x=>x.tags.has('rain'),'눈':x=>/눈/.test(x.t)&&x.tags.has('cold'),'추위':x=>x.tags.has('cold'),'더위':x=>x.tags.has('hot')};
+  let ctx=null,ctxOff={};
+  function readCtx(text){
+    const lines=String(text||'').split('\n').filter(Boolean),n=lines.length,res={};
+    for(const g in CTX_R){let best=null,bs=0;CTX_R[g].forEach(r=>{let s=0;lines.forEach((l,i)=>{if(r[1].test(l))s+=1+i/Math.max(1,n)});if(s>bs){bs=s;best=r}});if(best)res[g]=best}
+    return res;
+  }
+  function ctxFix(){
+    if(!ctx)return null;const c=ctx.found,fx={},H=holNow();let moods=null,pcat=null;
+    if(c.time&&!ctxOff.time&&!H){const l=D.time.filter(x=>baseOK(x)&&CTX_T[c.time[0]].test(x.t));if(l.length)fx.time=rnd(l)}
+    if(c.weather&&!ctxOff.weather&&!H){const l=D.weather.filter(x=>baseOK(x)&&CTX_W[c.weather[0]](x));if(l.length)fx.weather=rnd(l)}
+    if(c.place&&!ctxOff.place){const re=CTX_P[c.place[0]];const pool=re==='home'&&D.cats.home?D.cats.home.place:Object.values(D.cats).flatMap(k=>k.place);const NO=/PC방|빨래방|찜질방|노래방|만화방|방탈출|방콕/;const l=pool.filter(x=>baseOK(x)&&!NO.test(x.t)&&(re==='home'||(re?re.test(x.t):x.tags.has('out')&&x.cat!=='home'))&&(!fx.time||timeOKforPlace(x,fx.time)));if(l.length){fx.place=rnd(l);pcat=fx.place.cat}}
+    if(c.mood&&!ctxOff.mood)moods=c.mood[2];
+    return {fx,moods,pcat};
+  }
+  function drawCtx(){const b=$$('#v2ctx');if(!b)return;if(!ctx){b.hidden=true;return}b.hidden=false;
+    const c=ctx.found,ic={time:{'밤':'🌙','아침':'🌅','낮':'☀️','저녁':'🌆'},place:'📍',weather:{'비':'☔','눈':'❄️','추위':'🥶','더위':'🥵'},mood:'💬'};
+    const keys=['time','place','weather','mood'].filter(k=>c[k]);
+    b.innerHTML='<div class="h"><b>지금 대화에서 읽은 것</b><button type="button" class="rr">다시 읽기</button></div><div class="cs"></div><p class="n"></p>';
+    const cs=b.querySelector('.cs');
+    if(!keys.length)b.querySelector('.n').textContent='뚜렷한 단서를 못 찾아서 그냥 섞어서 골랐어요';
+    else b.querySelector('.n').textContent='이 상황에 맞는 장면만 골랐어요 · 틀린 건 눌러서 빼기';
+    keys.forEach(k=>{const x=document.createElement('button');x.type='button';const v=c[k][0];const e=typeof ic[k]==='string'?ic[k]:ic[k][v]||'';x.textContent=e+' '+v;x.className=ctxOff[k]?'off':'';x.onclick=()=>{ctxOff[k]=!ctxOff[k];gen()};cs.appendChild(x)});
+    b.querySelector('.rr').onclick=()=>{if(PARENT)PARENT.postMessage({src:'rde',type:'getctx'},'*')};
+  }
+  addEventListener('message',e=>{const m=e.data;if(!m||m.src!=='rde'||m.type!=='ctx')return;
+    ctx={found:readCtx(m.text),name:String(m.name||'').trim(),room:m.room||''};ctxOff={};
+    // 캐릭터 이름이 같은 방이 있으면 그 방으로 자동 전환 (한 채팅방당 한 번)
+    if(ctx.name){const nm=ctx.name.replace(/\s/g,'');const hit=rooms.find(r=>(r.nM||'').replace(/\s/g,'')===nm||r.name.replace(/\s/g,'').startsWith(nm));
+      const key='ev_autoroom_'+ctx.room;let done='';try{done=sessionStorage.getItem(key)||''}catch(_){}
+      if(hit&&hit.id!==roomId&&done!==hit.id){try{sessionStorage.setItem(key,hit.id)}catch(_){}applyRoom(hit);return}}
+    gen()});
   /* ---------- 카드 만들기 ---------- */
   function gen(){
-    const r=room(),used=new Set(r?r.used||[]:[]),f=FLT.find(x=>x[0]===flt),ms=mood;
+    const r=room(),used=new Set(r?r.used||[]:[]),f=FLT.find(x=>x[0]===flt),ms=mood,cs=cat,C=ctxFix();
+    if(C&&C.pcat&&cat!=='all')cat=C.pcat;
     const out=[];
     for(let i=0;i<3;i++){
-      if(f[2])mood=f[2][i%f[2].length];
+      if(f[2])mood=f[2][i%f[2].length];else if(C&&C.moods)mood=C.moods[i%C.moods.length];
       let snap=null;
       for(let t=0;t<14;t++){
-        FIELDS.forEach(([k])=>{if(on[k])roll(k)});fixChain();
+        if(C){FIELDS.forEach(([k])=>{if(!on[k])return;if(C.fx[k]){cur[k]={it:C.fx[k],ab:false};return}roll(k)})}
+        else{FIELDS.forEach(([k])=>{if(on[k])roll(k)});fixChain()}
         const ev=cur.event&&cur.event.it.t;
         if(!on.event||(!used.has(ev)&&!out.some(c=>c.event.it.t===ev))||t===13){snap={};FIELDS.forEach(([k])=>snap[k]={...cur[k]});break}
       }
       out.push(snap);
     }
-    mood=ms;cards=out;pick=-1;
+    mood=ms;cat=cs;cards=out;pick=-1;
     FIELDS.forEach(([k])=>cur[k]={...cards[0][k]});ALTS=[];
     draw();
   }
@@ -2085,19 +2136,19 @@ document.getElementById('rows').addEventListener('click',e=>{const l=e.target.cl
       FIELDS.forEach(([k,l])=>{if(on[k])L.push(`*${l}: ${pv(c,k)}*`)});
       L.push('*건너뛴 과정과 결과는 상세히 요약해주고, 기존 인물 성격·관계·누적 서사에 맞춰 가장 개연성 있게 진행해. 이 사건에서 생긴 일과 감정·관계 변화는 실제 과거 서사로 기억하고 이후에도 반영해줘.*');return L.join('\n')}
     const L=[];
-    if(one){L.push('@: *지금 대화 흐름을 끊지 말고 그대로 이어가. 아래 장면을 지금 장면 안에서 일어나게 자연스럽게 녹여 넣어줘. 시간·장소를 건너뛰지 말고, 안 맞는 세부는 흐름에 맞게 바꿔도 돼. 이 지시문은 답변에 쓰지 마.*');L.push(`*${cand(one)}*`);const rf=ref(one);if(rf)L.push(`*참고 (지금 흐름과 맞을 때만 써): ${rf}*`)}
+    if(one){L.push('@: *지금 대화 흐름을 끊지 말고 그대로 이어가. 아래 장면을 지금 장면 안에서 일어나게 자연스럽게 녹여 넣어줘. 시간·장소를 건너뛰지 말고, 안 맞는 세부는 흐름에 맞게 바꿔도 돼. 이 지시문은 답변에 쓰지 마.*');L.push(`*${cand(one)}*`);const rf=ctx?'':ref(one);if(rf)L.push(`*참고 (지금 흐름과 맞을 때만 써): ${rf}*`)}
     else{L.push('@: *지금 대화 흐름을 끊지 말고 그대로 이어가. 아래 후보 3개 중에서 지금 장면·분위기·두 사람 관계에 가장 자연스럽게 맞는 하나를 골라, 지금 장면 안에서 일어나게 녹여 넣어줘. 시간·장소를 건너뛰지 말고, 안 맞는 세부는 흐름에 맞게 바꿔도 돼. 후보 번호나 이 지시문은 답변에 쓰지 마.*');
-      cards.forEach((c,i)=>L.push(`*후보 ${i+1} — ${cand(c)}*`));const rf=ref(cards[0]);if(rf)L.push(`*참고 (지금 흐름과 맞을 때만 써): ${rf}*`)}
+      cards.forEach((c,i)=>L.push(`*후보 ${i+1} — ${cand(c)}*`));const rf=ctx?'':ref(cards[0]);if(rf)L.push(`*참고 (지금 흐름과 맞을 때만 써): ${rf}*`)}
     L.push('*이 일로 생긴 감정·관계 변화는 이후에도 기억하고 반영해줘.*');return L.join('\n');
   }
   function markUsed(){const r=room();if(!r||!on.event)return;r.used=r.used||[];(pick>=0?[cards[pick]]:insMode==='jump'?[cards[0]]:cards).forEach(c=>{const t=c.event.it.t;if(!r.used.includes(t))r.used.push(t)});if(r.used.length>400)r.used=r.used.slice(-400);saveRooms()}
   /* ---------- 그리기 ---------- */
   function drawRoom(){const r=room(),n=names(),b=$$('#v2room');
-    b.innerHTML='<div class="av"></div><div class="t"><b></b><span></span></div><i>'+(rooms.length?'방 바꾸기':'＋ 방 만들기')+'</i>';
-    b.querySelector('.av').textContent=r?r.icon:'💞';b.querySelector('b').textContent=r?r.name:`${n.M} × ${n.F}`;
+    b.innerHTML='<div class="av"></div><div class="t"><b></b><span></span></div><i>'+((ctx&&ctx.name&&!r)?'＋ '+ctx.name+' 방 만들기':rooms.length?'방 바꾸기':'＋ 방 만들기')+'</i>';
+    b.querySelector('.av').textContent=r?r.icon:'💞';b.querySelector('b').textContent=r?r.name:(ctx&&ctx.name?ctx.name:`${n.M} × ${n.F}`);
     b.querySelector('span').textContent=r?roomDesc(r)+(r.used&&r.used.length?` · 장면 ${r.used.length}개 씀`:''):'방을 만들면 이름·사이·시대가 저장돼요';}
   function draw(){
-    drawRoom();
+    drawRoom();drawCtx();
     $$('#v2flt').innerHTML='';FLT.forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.className=k===flt?'on':'';b.onclick=()=>{flt=k;store.set('ev_v2f',k);gen()};$$('#v2flt').appendChild(b)});
     const r=room(),H=holNow();
     $$('#v2sub').textContent=[H?holLabel(H).replace(/^\S+\s/,'')+' 장면':'',r?'이 방에서 안 쓴 것만':'',pick>=0?'고른 장면 하나만 보내요':insMode==='flow'?'안 고르면 3개 다 보내고 제타가 흐름에 맞는 걸 골라요':'안 고르면 맨 위 장면을 보내요'].filter(Boolean).join(' · ');
@@ -2142,7 +2193,7 @@ document.getElementById('rows').addEventListener('click',e=>{const l=e.target.cl
       d.querySelector('.av').textContent=r.icon;d.querySelector('b').textContent=r.name;d.querySelector('span').textContent=roomDesc(r);d.querySelector('em').textContent=(r.used||[]).length?`${r.used.length}개 씀`:'';
       d.onclick=()=>applyRoom(r);d.querySelector('.del').onclick=e=>{e.stopPropagation();if(!confirm(`"${r.name}" 방을 지울까요?`))return;rooms=rooms.filter(x=>x.id!==r.id);if(roomId===r.id){roomId='';store.set('ev_room','')}saveRooms();roomSheet();draw()};L.appendChild(d)});
     // 새 방
-    const n=names(),f={nM:$$('#nM').value.trim(),nF:$$('#nF').value.trim(),rel,era,cls,icon:ICONS[rooms.length%ICONS.length]};
+    const n=names(),f={nM:(ctx&&ctx.name&&!rooms.some(r=>r.nM===ctx.name))?ctx.name:$$('#nM').value.trim(),nF:$$('#nF').value.trim(),rel,era,cls,icon:ICONS[rooms.length%ICONS.length]};
     const w=document.createElement('div');w.className='v2new';w.innerHTML='<b>＋ 새 방 만들기</b>'+
       '<div class="v2f"><span>이름</span><div class="two"><input id="v2nM" placeholder="남주 이름"><input id="v2nF" placeholder="여주 이름"></div></div>'+
       '<div class="v2f"><span>둘 사이</span><select id="v2rel"></select></div>'+

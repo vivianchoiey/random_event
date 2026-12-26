@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         랜덤 데이트 발생기 (제타)
 // @namespace    https://randomevent.vercel.app/
-// @version      1.2.6
+// @version      1.2.7
 // @description  제타 채팅방에 작은 주사위 버튼을 띄워 랜덤 데이트 발생기를 열고, ▶ START로 입력칸에 바로 넣어요
 // @match        https://zeta-ai.io/*
 // @match        https://www.zeta-ai.io/*
@@ -113,7 +113,7 @@
       body.querySelector('.pop').onclick = ev => { ev.preventDefault(); popup = window.open(ORIGIN + '/?embed=1', 'rde', 'popup,width=440,height=800'); };
     } }, 6000);
   };
-  const open = () => { load(); pane.hidden = false; fab.classList.add('on'); };
+  const open = () => { load(); pane.hidden = false; fab.classList.add('on'); if (ready) sendCtx(); };
   const close = () => { pane.hidden = true; fab.classList.remove('on'); };
   const toggle = () => pane.hidden ? open() : close();
   fab.addEventListener('click', () => { if (!moved) toggle(); });
@@ -168,9 +168,18 @@
     try { ta.focus({ preventScroll: true }); ta.setSelectionRange(v.length, v.length); } catch (e) {}
     return true;
   };
+  // 지금 채팅방 대화(최근 말풍선)와 캐릭터 이름을 발생기에 넘김 — 결 맞는 장면 추천용
+  const readCtx = () => {
+    const bs = [...document.querySelectorAll('[data-sentry-component="ChatBubbleContainer"]')].slice(-10).map(b => (b.innerText || '').trim()).filter(Boolean);
+    const h = document.querySelector('[data-testid="chat-header-model"]');
+    const name = h ? (h.innerText || '').trim().split('\n')[0].slice(0, 30) : '';
+    return { src: 'rde', type: 'ctx', text: bs.join('\n').slice(-4000), name, room: location.pathname };
+  };
+  const sendCtx = w => { try { (w || (frame && frame.contentWindow)) && (w || frame.contentWindow).postMessage(readCtx(), ORIGIN); } catch (_) {} };
   addEventListener('message', e => {
     if (e.origin !== ORIGIN || !e.data || e.data.src !== 'rde') return;
-    if (e.data.type === 'ready') { ready = true; return; }
+    if (e.data.type === 'ready') { ready = true; sendCtx(e.source); return; }
+    if (e.data.type === 'getctx') { sendCtx(e.source); return; }
     if (e.data.type === 'insert') {
       const ok = insert(String(e.data.text || ''));
       e.source && e.source.postMessage({ src: 'rde', type: 'inserted', ok, kind: e.data.kind }, ORIGIN);
