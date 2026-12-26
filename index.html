@@ -283,6 +283,68 @@ input[type=checkbox]:checked::after,input[type=radio]:checked::after{background:
 .alts .ah button{white-space:nowrap;flex:none;border:0;background:#eef2fa;border-radius:99px;padding:5px 10px;font:inherit;font-size:12px;color:#5d6f9a;cursor:pointer}
 .alts .ai{font-size:13.5px;line-height:1.5;padding:6px 0;border-top:1px solid #edf1f8;color:#1b2a5a}.alts .ai:first-of-type{border-top:0}
 .alts .ai i{font-style:normal;font-weight:800;color:#e3309c;margin-right:4px}
+/* ===== 새 첫 화면: 장면 카드 (2026-12) ===== */
+#v2{display:none}
+body.v2:not(.v2old) #v2{display:block}
+body.v2:not(.v2old) #setBtn,body.v2:not(.v2old) #moodBox,body.v2:not(.v2old) #modeTabs,body.v2:not(.v2old) .set,body.v2:not(.v2old) #eventMode,body.v2:not(.v2old) #courseMode,body.v2:not(.v2old) .toolbar{display:none!important}
+.v2back{display:none}
+body.v2.v2old .v2back{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.v2back button{border:0;background:#fff;border:1.5px solid #f3c6dc;color:#d63d7c;font:800 14px Pretendard,sans-serif;padding:9px 14px;border-radius:99px;cursor:pointer}
+.v2back span{font-size:12.5px;color:#8a8fae;font-weight:700}
+.v2room{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 2px 10px rgba(120,80,160,.08);cursor:pointer}
+.v2room .av{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#ffe0ef,#efe2ff);display:grid;place-items:center;font-size:20px;flex:none}
+.v2room .t{flex:1;min-width:0}.v2room .t b{display:block;font-size:16px;font-weight:900;color:#2a2440;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v2room .t span{font-size:12.5px;color:#9a91ad}
+.v2room i{font-style:normal;font-size:12.5px;font-weight:800;color:#c2558a;background:#fff0f7;border-radius:99px;padding:7px 11px;flex:none}
+.v2flt{display:flex;gap:6px;margin:12px 0 4px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.v2flt::-webkit-scrollbar{display:none}
+.v2flt button{flex:none;font:800 14px Pretendard,sans-serif;padding:9px 13px;border-radius:99px;background:#fff;border:1.5px solid #efe6f5;color:#6e5c92;cursor:pointer}
+.v2flt button.on{background:#2a2440;color:#fff;border-color:#2a2440}
+.v2hd{display:flex;align-items:center;justify-content:space-between;margin:12px 2px 2px}.v2hd b{font-size:19px;font-weight:900;color:#2a2440}
+.v2hd button{border:0;background:#fff;border:1.5px dashed #d9c9ef;color:#6e5c92;font:800 13.5px Pretendard,sans-serif;padding:8px 12px;border-radius:99px;cursor:pointer}
+.v2sub{font-size:12.5px;color:#9a91ad;margin:0 2px 8px;font-weight:600}
+.v2cards{display:flex;flex-direction:column;gap:10px}
+.v2c{position:relative;background:#fff;border-radius:20px;padding:13px 14px 12px;box-shadow:0 4px 14px rgba(120,80,160,.08);border:2px solid transparent;cursor:pointer;transition:border-color .15s}
+.v2c.pick{border-color:#ff8fc0;background:#fffafd}
+.v2c .meta{font-size:12px;color:#9a91ad;font-weight:700;margin-bottom:5px;padding-right:70px}
+.v2c p{font-size:15.5px;font-weight:800;line-height:1.45;color:#2a2440;margin:0}
+.v2c small{display:block;margin-top:6px;font-size:12.5px;color:#8a7fa3;line-height:1.5}
+.v2c .hv{position:absolute;right:10px;top:8px;border:0;background:none;font-size:18px;cursor:pointer;color:#e2cfe0;padding:4px}
+.v2c .hv.on{color:#ff5b9a}
+.v2c .ok{position:absolute;right:40px;top:11px;font-size:11.5px;font-weight:900;color:#fff;background:#ff6ea9;border-radius:99px;padding:3px 8px;display:none}.v2c.pick .ok{display:inline-block}
+.v2mode{display:flex;gap:4px;margin:14px 0 10px;background:#f3eef9;border-radius:16px;padding:4px}
+.v2mode button{flex:1;border:0;background:none;border-radius:12px;padding:9px 4px;cursor:pointer;font-family:Pretendard,sans-serif;color:#8a7fa3;line-height:1.3}
+.v2mode button b{display:block;font-size:14px;font-weight:800}.v2mode button small{display:block;font-size:11px;opacity:.85}
+.v2mode button.on{background:#fff;color:#d63d7c;box-shadow:0 2px 6px rgba(120,80,160,.12)}
+.v2act{display:flex;gap:8px}
+.v2go{flex:1.6;border:0;border-radius:18px;padding:15px 8px;font:900 16px Pretendard,sans-serif;color:#fff;background:linear-gradient(135deg,#ff6ea9,#ff8fc0);box-shadow:0 6px 14px rgba(255,90,150,.3);cursor:pointer;line-height:1.3}
+.v2go small{display:block;font-size:11.5px;font-weight:700;opacity:.9}
+.v2edit{flex:1;border:0;border-radius:18px;padding:15px 8px;font:900 15px Pretendard,sans-serif;color:#5b4b7c;background:#f3eef9;cursor:pointer}
+.v2nav{display:flex;gap:6px;margin-top:10px}.v2nav button{flex:1;border:0;border-radius:14px;padding:11px 4px;font:800 13.5px Pretendard,sans-serif;color:#6e5c92;background:#fff;border:1.5px solid #efe6f5;cursor:pointer}
+/* 아래에서 올라오는 시트 */
+.v2dim{position:fixed;inset:0;background:rgba(60,40,90,.32);z-index:50;display:none}
+.v2dim.show{display:block}
+.v2sheet{position:fixed;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:10px 16px 20px;z-index:51;transform:translateY(105%);transition:transform .2s,visibility .2s;visibility:hidden;max-width:640px;margin:0 auto;font-family:Pretendard,sans-serif;color:#2a2440}
+.v2sheet.show{transform:none;visibility:visible}
+.v2sheet .pl{width:44px;height:5px;border-radius:9px;background:#e2d8ee;margin:0 auto 12px}
+.v2sheet h3{font-size:18px;font-weight:900;margin:0}.v2sheet .s{font-size:12.5px;color:#9a91ad;margin:3px 0 12px}
+.v2ri{display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;border:1.5px solid #f0e6f4;margin-bottom:8px;cursor:pointer}
+.v2ri.on{border-color:#ff8fc0;background:#fff7fb}
+.v2ri .av{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#ffe0ef,#efe2ff);display:grid;place-items:center;font-size:18px;flex:none}
+.v2ri .t{flex:1;min-width:0}.v2ri b{display:block;font-size:15px}.v2ri span{font-size:12px;color:#9a91ad}
+.v2ri em{font-style:normal;font-size:12px;font-weight:800;color:#c2558a;white-space:nowrap}
+.v2ri .del{border:0;background:#f6f1fb;color:#9a91ad;border-radius:10px;padding:6px 9px;font:700 12px Pretendard;cursor:pointer}
+.v2new{margin-top:8px;border:1.5px dashed #d9c9ef;border-radius:16px;padding:12px}
+.v2new>b{display:block;font-size:14px;color:#7d6f96;margin-bottom:6px}
+.v2f{display:grid;grid-template-columns:58px 1fr;gap:8px;align-items:start;margin-top:9px;font-size:13px;font-weight:800;color:#9a91ad}
+.v2f>span{padding-top:8px}
+.v2f input,.v2f select{width:100%;box-sizing:border-box;border:1.5px solid #eee5f5;border-radius:12px;padding:9px 11px;font:700 14px Pretendard;color:#2a2440;background:#fff}
+.v2f .two{display:flex;gap:6px}
+.v2chips{display:flex;flex-wrap:wrap;gap:6px}.v2chips button{border:1.5px solid #eee5f5;background:#fff;border-radius:99px;padding:7px 11px;font:800 13px Pretendard;color:#6e5c92;cursor:pointer}.v2chips button.on{background:#2a2440;color:#fff;border-color:#2a2440}
+.v2save{width:100%;margin-top:14px;border:0;border-radius:16px;padding:14px;font:900 16px Pretendard;color:#fff;background:linear-gradient(135deg,#ff6ea9,#ff8fc0);cursor:pointer}
+.v2sv{border:1.5px solid #f0e6f4;border-radius:16px;padding:11px 12px;margin-bottom:8px;font-size:13.5px;line-height:1.5}
+.v2sv .b{display:flex;gap:6px;margin-top:8px}.v2sv .b button{border:0;border-radius:10px;padding:7px 11px;font:800 12.5px Pretendard;cursor:pointer;background:#f6f1fb;color:#6e5c92}.v2sv .b button.p{background:#ff6ea9;color:#fff}
+.v2empty{text-align:center;color:#9a91ad;font-size:13.5px;padding:24px 0}
+
+body.v2edit #setBtn,body.v2edit #moodBox,body.v2edit #modeTabs,body.v2edit .set,body.v2edit .toolbar,body.v2edit #catTabs,body.v2edit #regionRow,body.v2edit #eventMode>.hint,body.v2edit #insMode,body.v2edit #alts,body.v2edit #eventMode .main,body.v2edit #outEv,body.v2edit #countEv{display:none!important}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -299,6 +361,17 @@ input[type=checkbox]:checked::after,input[type=radio]:checked::after{background:
     <a class="tab zt" href="zeta-dice.user.js" target="_blank" rel="noopener" title="탬퍼몽키가 있으면 바로 설치 화면이 떠요">⬇ 유저스크립트 설치</a>
     <a class="tab zt zhelp" href="install.html" target="_blank" rel="noopener">설치 방법?</a>
   </div>
+  <section id="v2">
+    <div class="v2room" id="v2room"></div>
+    <div class="v2flt" id="v2flt"></div>
+    <div class="v2hd"><b>오늘의 장면 3개</b><button type="button" id="v2more">🎲 다른 3개</button></div>
+    <p class="v2sub" id="v2sub"></p>
+    <div class="v2cards" id="v2cards"></div>
+    <div class="v2mode" id="v2mode"><button data-m="flow"><b>자연스럽게 이어서</b><small>지금 장면 안에서 일어나게</small></button><button data-m="jump"><b>장면 넘기기</b><small>시간·장소를 건너뛰어요</small></button></div>
+    <div class="v2act"><button class="v2go" id="v2go" type="button"></button><button class="v2edit" id="v2edit" type="button">✏️ 고쳐 쓰기</button></div>
+    <div class="v2nav"><button type="button" id="v2nCourse">🗺 코스 짜기</button><button type="button" id="v2nSaved">♥ 보관함</button><button type="button" id="v2nSet">⚙ 설정</button></div>
+  </section>
+  <div class="v2back" id="v2back"><button type="button">← 장면 카드로 돌아가기</button><span id="v2backT"></span></div>
   <button class="tab setbtn" id="setBtn" type="button">⚙ 설정<span id="setSum"></span></button>
   <div class="moodbox px" id="moodBox"><h2>어떤 장면이 보고 싶어?</h2><p class="msub">고르면 사건·변수·감정까지 그 분위기로만 나와요</p><div class="relrow r1"><span>둘이 지금</span><select id="relSel" aria-label="둘이 지금 어떤 사이"></select><span class="relq">사이</span></div><div class="relrow holrow"><span>오늘은</span><select id="holSel" aria-label="특별한 날"></select></div><div class="tabs seg" id="moodTabs"></div></div>
   <div class="tabs" id="modeTabs">
@@ -1965,6 +2038,134 @@ if(!document.body.classList.contains('embed')){
 
 /* 항목 이름을 누르면 그 줄 빼기/넣기 */
 document.getElementById('rows').addEventListener('click',e=>{const l=e.target.closest('.lab');if(!l)return;const cb=l.parentElement.querySelector('input[type=checkbox]');if(cb){cb.checked=!cb.checked;cb.dispatchEvent(new Event('change'))}});
+
+/* ===== 새 첫 화면: 방 + 장면 카드 3장 (2026-12) ===== */
+(function(){
+  const $$=s=>document.querySelector(s);
+  document.body.classList.add('v2');
+  const LBL={};FIELDS.forEach(([k,l])=>LBL[k]=l);
+  const ERA_NM={m:'현대',n:'90년대',g:'경성',j:'조선',f:'로판',s:'센티넬버스',w:'무협',p:'페르녹스'};
+  const ICONS=['💗','🎩','❄️','🌙','🌸','🔥','🍓','🐾','☕','🎧','🌊','👑'];
+  const FLT=[['all','전체',null],['sweet','💗 달달',['sw','sk']],['tense','⚡ 긴장',['fi','je']],['make','🤝 화해',['mu']],['daily','☕ 일상',['da']],['big','💥 큰 사건',['bg']]];
+  const J=(k,d)=>{try{return JSON.parse(store.get(k,'')||'null')??d}catch(e){return d}};
+  let rooms=J('ev_rooms',[]),roomId=store.get('ev_room',''),saved=J('ev_saved',[]);
+  let flt=store.get('ev_v2f','all');if(!FLT.some(f=>f[0]===flt))flt='all';
+  let cards=[],pick=-1,editIdx=-1;
+  const saveRooms=()=>store.set('ev_rooms',JSON.stringify(rooms));
+  const room=()=>rooms.find(r=>r.id===roomId)||null;
+  const pv=(c,k)=>fill(c[k].it.t,c[k].ab);
+  const relName=k=>(RELS.find(r=>r[0]===k)||[,''])[1];
+  const clsName=(e,c)=>e==='p'?'':((CLS_LABEL[e]||[])[CLS_KEYS.indexOf(c)]||'');
+  const roomDesc=r=>[ERA_NM[r.era],clsName(r.era,r.cls),r.rel&&r.rel!=='any'?relName(r.rel):''].filter(Boolean).join(' · ');
+
+  /* ---------- 카드 만들기 ---------- */
+  function gen(){
+    const r=room(),used=new Set(r?r.used||[]:[]),f=FLT.find(x=>x[0]===flt),ms=mood;
+    const out=[];
+    for(let i=0;i<3;i++){
+      if(f[2])mood=f[2][i%f[2].length];
+      let snap=null;
+      for(let t=0;t<14;t++){
+        FIELDS.forEach(([k])=>{if(on[k])roll(k)});fixChain();
+        const ev=cur.event&&cur.event.it.t;
+        if(!on.event||(!used.has(ev)&&!out.some(c=>c.event.it.t===ev))||t===13){snap={};FIELDS.forEach(([k])=>snap[k]={...cur[k]});break}
+      }
+      out.push(snap);
+    }
+    mood=ms;cards=out;pick=-1;
+    FIELDS.forEach(([k])=>cur[k]={...cards[0][k]});ALTS=[];
+    draw();
+  }
+  /* ---------- 제타에 넣을 글 ---------- */
+  const cand=c=>['event','twist','point','prop'].filter(k=>on[k]).map(k=>LBL[k]+': '+pv(c,k)).join(' / ');
+  const ref=c=>['time','weather','place'].filter(k=>on[k]).map(k=>LBL[k]+' '+pv(c,k)).join(', ');
+  function text(){
+    const one=pick>=0?cards[pick]:null;
+    if(insMode==='jump'){const c=one||cards[0];const L=['@: *지금 이 씬은 건너뛰고, 아래 사건이 실제로 일어나서 그 상황이 완전히 끝난 뒤부터 이어줘.*'];
+      FIELDS.forEach(([k,l])=>{if(on[k])L.push(`*${l}: ${pv(c,k)}*`)});
+      L.push('*건너뛴 과정과 결과는 상세히 요약해주고, 기존 인물 성격·관계·누적 서사에 맞춰 가장 개연성 있게 진행해. 이 사건에서 생긴 일과 감정·관계 변화는 실제 과거 서사로 기억하고 이후에도 반영해줘.*');return L.join('\n')}
+    const L=[];
+    if(one){L.push('@: *지금 대화 흐름을 끊지 말고 그대로 이어가. 아래 장면을 지금 장면 안에서 일어나게 자연스럽게 녹여 넣어줘. 시간·장소를 건너뛰지 말고, 안 맞는 세부는 흐름에 맞게 바꿔도 돼. 이 지시문은 답변에 쓰지 마.*');L.push(`*${cand(one)}*`);const rf=ref(one);if(rf)L.push(`*참고 (지금 흐름과 맞을 때만 써): ${rf}*`)}
+    else{L.push('@: *지금 대화 흐름을 끊지 말고 그대로 이어가. 아래 후보 3개 중에서 지금 장면·분위기·두 사람 관계에 가장 자연스럽게 맞는 하나를 골라, 지금 장면 안에서 일어나게 녹여 넣어줘. 시간·장소를 건너뛰지 말고, 안 맞는 세부는 흐름에 맞게 바꿔도 돼. 후보 번호나 이 지시문은 답변에 쓰지 마.*');
+      cards.forEach((c,i)=>L.push(`*후보 ${i+1} — ${cand(c)}*`));const rf=ref(cards[0]);if(rf)L.push(`*참고 (지금 흐름과 맞을 때만 써): ${rf}*`)}
+    L.push('*이 일로 생긴 감정·관계 변화는 이후에도 기억하고 반영해줘.*');return L.join('\n');
+  }
+  function markUsed(){const r=room();if(!r||!on.event)return;r.used=r.used||[];(pick>=0?[cards[pick]]:insMode==='jump'?[cards[0]]:cards).forEach(c=>{const t=c.event.it.t;if(!r.used.includes(t))r.used.push(t)});if(r.used.length>400)r.used=r.used.slice(-400);saveRooms()}
+  /* ---------- 그리기 ---------- */
+  function drawRoom(){const r=room(),n=names(),b=$$('#v2room');
+    b.innerHTML='<div class="av"></div><div class="t"><b></b><span></span></div><i>'+(rooms.length?'방 바꾸기':'＋ 방 만들기')+'</i>';
+    b.querySelector('.av').textContent=r?r.icon:'💞';b.querySelector('b').textContent=r?r.name:`${n.M} × ${n.F}`;
+    b.querySelector('span').textContent=r?roomDesc(r)+(r.used&&r.used.length?` · 장면 ${r.used.length}개 씀`:''):'방을 만들면 이름·사이·시대가 저장돼요';}
+  function draw(){
+    drawRoom();
+    $$('#v2flt').innerHTML='';FLT.forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.className=k===flt?'on':'';b.onclick=()=>{flt=k;store.set('ev_v2f',k);gen()};$$('#v2flt').appendChild(b)});
+    const r=room(),H=holNow();
+    $$('#v2sub').textContent=[H?holLabel(H).replace(/^\S+\s/,'')+' 장면':'',r?'이 방에서 안 쓴 것만':'',pick>=0?'고른 장면 하나만 보내요':insMode==='flow'?'안 고르면 3개 다 보내고 제타가 흐름에 맞는 걸 골라요':'안 고르면 맨 위 장면을 보내요'].filter(Boolean).join(' · ');
+    const box=$$('#v2cards');box.innerHTML='';
+    cards.forEach((c,i)=>{const d=document.createElement('div');d.className='v2c'+(pick===i?' pick':'');
+      d.innerHTML='<div class="meta"></div><p></p><small></small><span class="ok">✓ 이걸로</span><button class="hv" type="button" aria-label="보관함에 저장">♥</button>';
+      d.querySelector('.meta').textContent=['place','time'].filter(k=>on[k]).map(k=>(k==='place'?'📍 ':'🕘 ')+pv(c,k)).join('  ');
+      d.querySelector('p').textContent=on.event?pv(c,'event'):cand(c);
+      d.querySelector('small').textContent=['twist','point','prop'].filter(k=>on[k]).map(k=>LBL[k]+' · '+pv(c,k)).join('\n');
+      d.querySelector('small').style.whiteSpace='pre-line';
+      const txt=cand(c),hv=d.querySelector('.hv');if(saved.some(s=>s.t===txt))hv.classList.add('on');
+      hv.onclick=e=>{e.stopPropagation();const k=saved.findIndex(s=>s.t===txt);if(k>=0){saved.splice(k,1);toast('보관함에서 뺐어요')}else{saved.unshift({t:txt,full:fullText(c),room:r?r.name:'',at:Date.now()});toast('보관함에 저장했어요')}store.set('ev_saved',JSON.stringify(saved.slice(0,200)));draw()};
+      d.onclick=()=>{pick=pick===i?-1:i;draw()};box.appendChild(d)});
+    document.querySelectorAll('#v2mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===insMode));
+    const g=$$('#v2go');g.innerHTML=PARENT?(insMode==='flow'?'▶ 지금 흐름에 이어 넣기':'▶ 이 장면으로 넘어가기')+'<small>채팅 입력칸에 바로 들어가요</small>':'복사하기<small>제타 채팅에 붙여넣으면 돼요</small>';
+  }
+  function fullText(c){return FIELDS.filter(([k])=>on[k]).map(([k,l])=>l+': '+pv(c,k)).join('\n')}
+  /* ---------- 버튼 ---------- */
+  $$('#v2more').onclick=gen;
+  document.querySelectorAll('#v2mode button').forEach(b=>b.onclick=()=>{insMode=b.dataset.m;store.set('ev_ins',insMode);if(window.__evLabel)window.__evLabel();draw()});
+  $$('#v2go').onclick=()=>{const t=text();markUsed();if(PARENT){PARENT.postMessage({src:'rde',type:'insert',text:t,kind:'event'},'*')}else copy(t);setTimeout(draw,50)};
+  // 고쳐 쓰기: 예전 화면(줄마다 고정·다시 뽑기)으로 그 카드를 열기
+  const oldView=(label,fn)=>{document.body.classList.add('v2old');$$('#v2backT').textContent=label;fn&&fn();window.scrollTo(0,0)};
+  $$('#v2back button').onclick=()=>{document.body.classList.remove('v2old','setopen','v2edit');
+    if(editIdx>=0&&cards[editIdx]){const s={};FIELDS.forEach(([k])=>s[k]={...cur[k]});cards[editIdx]=s;pick=editIdx;editIdx=-1}
+    $$('#v2backT').textContent='';draw();window.scrollTo(0,0)};
+  const showMode=m=>{const t=document.querySelector(`#modeTabs .tab[data-mode="${m}"]`);if(t)t.click()};
+  $$('#v2edit').onclick=()=>{const i=pick>=0?pick:0;editIdx=i;FIELDS.forEach(([k])=>cur[k]={...cards[i][k]});ALTS=[];showMode('event');renderEv();document.body.classList.add('v2edit');oldView('줄마다 🔒 고정·🎲 다시 뽑기로 고친 뒤 돌아가면 카드에 반영돼요')};
+  $$('#v2nCourse').onclick=()=>{editIdx=-1;showMode('course');oldView('')};
+  $$('#v2nSet').onclick=()=>{editIdx=-1;document.body.classList.add('setopen');showMode('event');oldView('시대·형편·기념일·장소 종류 같은 자세한 설정')};
+  /* ---------- 시트 ---------- */
+  const dim=document.createElement('div');dim.className='v2dim';const sh=document.createElement('div');sh.className='v2sheet';document.body.append(dim,sh);
+  const open=()=>{dim.classList.add('show');sh.classList.add('show')},close=()=>{dim.classList.remove('show');sh.classList.remove('show')};dim.onclick=close;
+  $$('#v2nSaved').onclick=()=>{const r=room();const list=saved;sh.innerHTML='<div class="pl"></div><h3>♥ 보관함</h3><p class="s">카드 오른쪽 위 ♥를 누르면 여기 모여요 (이 기기에만 저장)</p><div id="v2svl"></div>';
+    const L=sh.querySelector('#v2svl');if(!list.length)L.innerHTML='<div class="v2empty">아직 저장한 장면이 없어요</div>';
+    list.forEach((s,i)=>{const d=document.createElement('div');d.className='v2sv';d.innerHTML='<div></div><div class="b"><button class="p" type="button">복사</button><button type="button">삭제</button></div>';d.firstChild.textContent=(s.room?'['+s.room+'] ':'')+s.t;
+      const [cp,dl]=d.querySelectorAll('button');cp.onclick=()=>copy(s.full||s.t);dl.onclick=()=>{saved.splice(i,1);store.set('ev_saved',JSON.stringify(saved));$$('#v2nSaved').onclick();draw()};L.appendChild(d)});open()};
+  function roomSheet(){
+    sh.innerHTML='<div class="pl"></div><h3>내 방</h3><p class="s">방마다 이름·둘 사이·시대·형편이 저장돼요 (이 기기에만)</p><div id="v2rl"></div>';
+    const L=sh.querySelector('#v2rl');
+    rooms.forEach(r=>{const d=document.createElement('div');d.className='v2ri'+(r.id===roomId?' on':'');d.innerHTML='<div class="av"></div><div class="t"><b></b><span></span></div><em></em><button class="del" type="button">삭제</button>';
+      d.querySelector('.av').textContent=r.icon;d.querySelector('b').textContent=r.name;d.querySelector('span').textContent=roomDesc(r);d.querySelector('em').textContent=(r.used||[]).length?`${r.used.length}개 씀`:'';
+      d.onclick=()=>applyRoom(r);d.querySelector('.del').onclick=e=>{e.stopPropagation();if(!confirm(`"${r.name}" 방을 지울까요?`))return;rooms=rooms.filter(x=>x.id!==r.id);if(roomId===r.id){roomId='';store.set('ev_room','')}saveRooms();roomSheet();draw()};L.appendChild(d)});
+    // 새 방
+    const n=names(),f={nM:$$('#nM').value.trim(),nF:$$('#nF').value.trim(),rel,era,cls,icon:ICONS[rooms.length%ICONS.length]};
+    const w=document.createElement('div');w.className='v2new';w.innerHTML='<b>＋ 새 방 만들기</b>'+
+      '<div class="v2f"><span>이름</span><div class="two"><input id="v2nM" placeholder="남주 이름"><input id="v2nF" placeholder="여주 이름"></div></div>'+
+      '<div class="v2f"><span>둘 사이</span><select id="v2rel"></select></div>'+
+      '<div class="v2f"><span>시대</span><div class="v2chips" id="v2era"></div></div>'+
+      '<div class="v2f" id="v2clsRow"><span>형편</span><div class="v2chips" id="v2cls"></div></div>'+
+      '<button class="v2save" type="button">이 방 저장하고 쓰기</button>';
+    L.appendChild(w);
+    w.querySelector('#v2nM').value=f.nM;w.querySelector('#v2nF').value=f.nF;
+    const rs=w.querySelector('#v2rel');RELS.forEach(([k,l])=>{const o=document.createElement('option');o.value=k;o.textContent=k==='any'?'상관없음':l;rs.appendChild(o)});rs.value=f.rel;
+    const drawEra=()=>{const b=w.querySelector('#v2era');b.innerHTML='';Object.entries(ERA_NM).forEach(([k,l])=>{const x=document.createElement('button');x.type='button';x.textContent=l;x.className=k===f.era?'on':'';x.onclick=()=>{f.era=k;if(!CLS_KEYS.includes(f.cls))f.cls='r';drawEra()};b.appendChild(x)});
+      const c=w.querySelector('#v2cls');c.innerHTML='';w.querySelector('#v2clsRow').style.display=f.era==='p'?'none':'';
+      if(f.era!=='p')CLS_KEYS.forEach((k,i)=>{const x=document.createElement('button');x.type='button';x.textContent=(CLS_LABEL[f.era]||[])[i]||k;x.className=k===f.cls?'on':'';x.onclick=()=>{f.cls=k;drawEra()};c.appendChild(x)})};
+    drawEra();
+    w.querySelector('.v2save').onclick=()=>{f.nM=w.querySelector('#v2nM').value.trim();f.nF=w.querySelector('#v2nF').value.trim();f.rel=rs.value;
+      const r={id:'r'+Date.now().toString(36),icon:f.icon,name:`${f.nM||'남주'} × ${f.nF||'여주'}`,nM:f.nM,nF:f.nF,rel:f.rel,era:f.era,cls:f.cls,used:[]};
+      rooms.push(r);saveRooms();applyRoom(r)};
+    open();
+  }
+  function applyRoom(r){roomId=r.id;store.set('ev_room',r.id);store.set('ev_nM',r.nM||'');store.set('ev_nF',r.nF||'');store.set('ev_rel',r.rel||'any');store.set('ev_era',r.era||'m');if(r.era!=='p')store.set('ev_cls',r.cls||'r');location.reload()}
+  $$('#v2room').onclick=roomSheet;
+  gen();
+})();
+
 </script>
 </body>
 </html>
