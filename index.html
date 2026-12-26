@@ -271,6 +271,18 @@ input[type=checkbox]:checked::after,input[type=radio]:checked::after{background:
 .bgm .eq i{background:var(--acc)!important}
 .relrow.r1{border-bottom:none!important;padding-bottom:0!important;margin-bottom:8px!important}
 #holSel{cursor:pointer}
+
+/* 넣는 방식: 자연스럽게 이어서 / 장면 넘기기 */
+.insmode{display:flex;gap:6px;margin:12px 0 10px;background:#eef2fa;border-radius:18px;padding:5px}
+.insmode button{flex:1;border:0;background:none;border-radius:14px;padding:10px 6px;cursor:pointer;font-family:inherit;color:#5d6f9a;line-height:1.3}
+.insmode button b{display:block;font-size:15px;font-weight:800}.insmode button small{display:block;font-size:11.5px;opacity:.8;margin-top:2px}
+.insmode button.on{background:#fff;color:#e3309c;box-shadow:0 2px 8px rgba(40,60,130,.12)}
+.alts{margin:0 0 12px;background:#fff;border:1px dashed #c3d0ea;border-radius:16px;padding:10px 12px}
+.alts[hidden]{display:none}
+.alts .ah{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:800;color:#1a8fd0;margin-bottom:6px}
+.alts .ah button{white-space:nowrap;flex:none;border:0;background:#eef2fa;border-radius:99px;padding:5px 10px;font:inherit;font-size:12px;color:#5d6f9a;cursor:pointer}
+.alts .ai{font-size:13.5px;line-height:1.5;padding:6px 0;border-top:1px solid #edf1f8;color:#1b2a5a}.alts .ai:first-of-type{border-top:0}
+.alts .ai i{font-style:normal;font-weight:800;color:#e3309c;margin-right:4px}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -332,6 +344,8 @@ input[type=checkbox]:checked::after,input[type=radio]:checked::after{background:
     <div class="opts" id="regionRow"><span>지역</span><select id="region" aria-label="지역"></select><span class="rhint" id="regionHint"></span></div>
     <p class="hint">항목 이름을 누르면 빼기 · 자물쇠는 그대로 두기 · 주사위는 그 줄만 다시</p>
     <div class="card px" id="rows"></div>
+    <div class="insmode" id="insMode"><button data-m="flow"><b>자연스럽게 이어서</b><small>후보 3개 중 제타가 골라요</small></button><button data-m="jump"><b>장면 넘기기</b><small>시간·장소를 건너뛰어요</small></button></div>
+    <div class="alts" id="alts"></div>
     <div class="main">
       <button class="big go" id="rollAll"><span class="dz"></span>전체 랜덤 뽑기</button>
       <button class="big cp" id="copyEv">복사</button>
@@ -1556,7 +1570,7 @@ function fixChain(from){ // 앞 항목이 바뀌면 뒤에 안 맞게 된 항목
   const order=FIELDS.map(f=>f[0]);const start=from?order.indexOf(from)+1:0;
   for(let i=start;i<order.length;i++){const k=order[i];if(!cur[k]||(!locks[k]&&!valid(k,cur[k].it)))roll(k)}
 }
-function rollAll(){holReroll();FIELDS.forEach(([k])=>{if(!locks[k])roll(k)});fixChain();renderEv()}
+function rollAll(){holReroll();FIELDS.forEach(([k])=>{if(!locks[k])roll(k)});fixChain();ALTS=[];renderEv()}
 
 function renderEv(){
   const box=$('#rows');box.innerHTML='';
@@ -1571,7 +1585,7 @@ function renderEv(){
     rb.onclick=()=>{roll(k);fixChain(k);renderEv()};
     box.appendChild(r);
   });
-  $('#outEv').textContent=evText();
+  renderAlts();$('#outEv').textContent=evText();
   {const ck=JSON.stringify([era,cls,cat,mood,rel,hol,holCur,typeof region!=='undefined'?region:'',typeof ph!=='undefined'?ph:'',typeof pmode!=='undefined'?pmode:'',typeof ruby!=='undefined'?ruby:'',on]);if(window.__ckey!==ck){window.__ckey=ck;window.__cval=countEv()}
   $('#countEv').textContent=`지금 설정으로 나올 수 있는 조합: 약 ${window.__cval.toLocaleString('ko-KR')}가지`}
 }
@@ -1592,7 +1606,29 @@ function countEv(){
   }
   Object.assign(cur,save);return total;
 }
+let insMode=store.get('ev_ins','flow');if(insMode!=='flow'&&insMode!=='jump')insMode='flow';
+let ALTS=[];const ALT_K=['event','twist','point','prop'];
+function makeAlts(){const save={};FIELDS.forEach(([k])=>save[k]=cur[k]);ALTS=[];const seen=new Set([cur.event&&cur.event.it.t]);
+  for(let i=0;i<2;i++){let o=null;for(let tries=0;tries<8;tries++){ALT_K.forEach(k=>{if(on[k])roll(k)});if(!on.event||!seen.has(cur.event.it.t))break}
+    o={};ALT_K.forEach(k=>{if(on[k])o[k]=fill(cur[k].it.t,cur[k].ab)});if(cur.event)seen.add(cur.event.it.t);ALTS.push(o);FIELDS.forEach(([k])=>cur[k]=save[k])}}
+function candLine(o){return ALT_K.filter(k=>o[k]).map(k=>FIELDS.find(f=>f[0]===k)[1]+': '+o[k]).join(' / ')}
+function curCand(){const o={};ALT_K.forEach(k=>{if(on[k])o[k]=fill(cur[k].it.t,cur[k].ab)});return o}
+function renderAlts(){const b=$('#alts');if(!b)return;b.hidden=insMode!=='flow';if(insMode!=='flow')return;
+  if(ALTS.length<2)makeAlts();
+  b.innerHTML='<div class="ah"><span>＋ 같이 보내는 후보 2개</span><button type="button">🎲 다시</button></div>'+ALTS.map((o,i)=>'<div class="ai"><i>후보 '+(i+2)+'</i></div>').join('');
+  b.querySelectorAll('.ai').forEach((d,i)=>d.appendChild(document.createTextNode(candLine(ALTS[i]))));
+  b.querySelector('button').onclick=()=>{makeAlts();renderEv()};
+  document.querySelectorAll('#insMode button').forEach(x=>x.classList.toggle('on',x.dataset.m===insMode))}
 function evText(){
+  if(insMode==='flow'){
+    if(ALTS.length<2)makeAlts();
+    const L=['@: *지금 대화 흐름을 끊지 말고 그대로 이어가. 아래 후보 3개 중에서 지금 장면·분위기·두 사람 관계에 가장 자연스럽게 맞는 하나를 골라, 지금 장면 안에서 일어나게 녹여 넣어줘. 시간·장소를 건너뛰지 말고, 안 맞는 세부는 흐름에 맞게 바꿔도 돼. 후보 번호나 이 지시문은 답변에 쓰지 마.*'];
+    [curCand()].concat(ALTS).forEach((o,i)=>L.push(`*후보 ${i+1} — ${candLine(o)}*`));
+    const ref=['time','weather','place'].filter(k=>on[k]).map(k=>FIELDS.find(f=>f[0]===k)[1]+' '+fill(cur[k].it.t,cur[k].ab));
+    if(ref.length)L.push(`*참고 (지금 흐름과 맞을 때만 써): ${ref.join(', ')}*`);
+    L.push('*이 일로 생긴 감정·관계 변화는 이후에도 기억하고 반영해줘.*');
+    return L.join('\n');
+  }
   const L=['@: *지금 이 씬은 건너뛰고, 아래 사건이 실제로 일어나서 그 상황이 완전히 끝난 뒤부터 이어줘.*'];
   FIELDS.forEach(([k,l])=>{if(on[k])L.push(`*${l}: ${fill(cur[k].it.t,cur[k].ab)}*`)});
   L.push('*건너뛴 과정과 결과는 상세히 요약해주고, 기존 인물 성격·관계·누적 서사에 맞춰 가장 개연성 있게 진행해. 이 사건에서 생긴 일과 감정·관계 변화는 실제 과거 서사로 기억하고 이후에도 반영해줘.*');
@@ -1883,7 +1919,8 @@ if(PARENT||/embed=1/.test(location.search)){
   document.body.classList.add('embed');
   const mk=(after,getText,kind,label)=>{const b=document.createElement('button');b.className='big ins';b.innerHTML='<span class="st1"></span><span class="st2">채팅에 바로 이어져요</span>';b.querySelector('.st1').textContent=label;
     b.onclick=()=>{if(!PARENT){toast('제타 화면에서 열어야 돼요');return}PARENT.postMessage({src:'rde',type:'insert',text:getText(),kind},'*')};after.parentNode.insertBefore(b,after);return b};
-  mk($('#copyEv'),evText,'event','▶ 이 장면으로 넘어가기');
+  const evBtn=mk($('#copyEv'),evText,'event','▶ 이 장면으로 넘어가기');
+  window.__evLabel=()=>{evBtn.querySelector('.st1').textContent=insMode==='flow'?'▶ 지금 흐름에 이어 넣기':'▶ 이 장면으로 넘어가기'};window.__evLabel();
   const coBtn=mk($('#copyCo'),coText,'course','▶ 이 코스로 데이트 가기');
   const coLabel=()=>{const trip=slots.length&&slots[slots.length-1].day>0;coBtn.querySelector('.st1').textContent=trip?'▶ 이 일정으로 여행 떠나기':'▶ 이 코스로 데이트 가기'};
   const _renderCo=renderCo;renderCo=function(){_renderCo.apply(this,arguments);coLabel()};
@@ -1895,7 +1932,7 @@ if(PARENT||/embed=1/.test(location.search)){
   
   if(PARENT)PARENT.postMessage({src:'rde',type:'ready'},'*');
 }
-document.body.classList.add('fold');(function(){const sel=$('#holSel');
+document.body.classList.add('fold');document.querySelectorAll('#insMode button').forEach(b=>b.onclick=()=>{insMode=b.dataset.m;store.set('ev_ins',insMode);if(window.__evLabel)window.__evLabel();renderEv()});(function(){const sel=$('#holSel');
   window.syncHol=function(){const a=holAvail();sel.innerHTML='';[['none','평범한 날'],['rand','🎲 기념일 랜덤']].concat(a.map(x=>[x.k,holLabel(x)])).forEach(([k,l])=>{const o=document.createElement('option');o.value=k;o.textContent=l;sel.appendChild(o)});
     if(hol!=='none'&&hol!=='rand'&&!a.some(x=>x.k===hol))hol='none';sel.value=hol;$('.holrow').style.display=a.length?'':'none'};
   syncHol();sel.onchange=()=>{hol=sel.value;holCur=null;store.set('ev_hol',hol);try{if(!$('#courseMode').classList.contains('hide'))rollCourse();else rollAll()}catch(e){}};
